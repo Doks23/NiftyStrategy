@@ -46,7 +46,7 @@ def main():
     page = tmp / "preview.html"
     page.write_text('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + frag + "</body></html>")
     refs = {"@regime": tmp / "regime.json", "@signals": tmp / "signals.json"}
-    refs["@regime"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_regime.py"), str(cache / "dhan" / "INDEX.csv")], text=True))
+    refs["@regime"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_regime.py"), str(cache / "dhan" / "INDEX.csv")] + ([str(cache.parent / "live" / "INDEX.csv")] if (cache.parent / "live" / "INDEX.csv").exists() else []), text=True))
     refs["@signals"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_signals.py"), str(cache / "charts.json"), "GABRIEL", "CUPID", "GRSE"], text=True))
     only = set(filter(None, a.only.split(",")))
     failed = 0

@@ -11,7 +11,10 @@ KEEP = ["stock","industry","calc_return","low_date","high_date","bo_date","nh_da
 def _index(cache):
     """Full benchmark history for the market-regime indicator: [date, open, high, low, close]."""
     import pandas as pd
-    ix = pd.read_csv(cache / "dhan" / "INDEX.csv").drop_duplicates("date", keep="last")
+    parts = [pd.read_csv(cache / "dhan" / "INDEX.csv")]
+    if (cache.parent / "live" / "INDEX.csv").exists():
+        parts.append(pd.read_csv(cache.parent / "live" / "INDEX.csv"))
+    ix = pd.concat(parts).assign(date=lambda x: x.date.str[:10]).drop_duplicates("date", keep="last").sort_values("date")
     return [[str(r.date)[:10], round(r.open, 2), round(r.high, 2), round(r.low, 2), round(r.close, 2)] for r in ix.itertuples()]
 
 
@@ -22,6 +25,16 @@ def run(cfg):
     notes_path = ROOT / cfg["notes"]
     notes = json.loads(notes_path.read_text()) if notes_path.exists() else {}
     A = [{k: r.get(k) for k in KEEP} for r in sorted(a, key=lambda r: -r["calc_return"])]
+    # live scan (optional): candidates join A with tier "L", their charts join C
+    live_meta = None
+    lj = cache.parent / "live" / "live.json"
+    if lj.exists():
+        L = json.loads(lj.read_text())
+        LK = KEEP + ["tags", "as_of", "no_bo", "pct_from_hi", "rs_hi_date", "rs_3m", "tv30_cr"]
+        for r in L["stocks"]:
+            A.append({k: r.get(k) for k in LK})
+        c.update(json.loads((cache.parent / "live" / "live_charts.json").read_text()))
+        live_meta = {**L["meta"], "checks": L["meta"]["checks"]}
     for r in A:
         r["earnings"] = [{k: e.get(k) for k in ("q","rd","est","sales_yoy","np_yoy","react","react_vx","react_date")} for e in r["earnings"]]
     missing = [r["stock"] for r in A if r["stock"] not in notes]
@@ -33,6 +46,7 @@ def run(cfg):
                  "__PYEAR__": str(y - 1), "__IXLO_FROM__": cfg["index_low_window"][0],
                  "__IXLO_TO__": cfg["index_low_window"][1],
                  "__IDX__": j(_index(cache)),
+                 "__LIVE__": j(live_meta),
                  "__REMOVED__": j([{"stock": x["Stock Name"], "reason": x["Reason"]} for _, x in read_exclusions(cfg).iterrows()])}.items():
         t = t.replace(k, v)
     # fragment: page content only (the claude.ai Artifact host adds the document skeleton)

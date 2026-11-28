@@ -15,7 +15,7 @@ def ema(v, n):
     return o
 
 
-ix = pd.read_csv(sys.argv[1]).drop_duplicates("date", keep="last")
+ix = pd.concat([pd.read_csv(f) for f in sys.argv[1:]]).assign(date=lambda x: x.date.str[:10]).drop_duplicates("date", keep="last").sort_values("date")
 c, d = ix.close.round(2).tolist(), ix.date.str[:10].tolist()
 e10, e20 = ema(c, 10), ema(c, 20)
 raw = [None if a is None or b is None else ("G" if x > a and x > b else "R" if x < a and x < b else "A") for x, a, b in zip(c, e10, e20)]

@@ -35,6 +35,19 @@ def _parse(html):
             "about": about.get_text(" ", strip=True)[:500] if about else ""}
 
 
+def fetch_one(s, min_year):
+    """Quarterly results for one symbol: consolidated first, standalone if consolidated is stale."""
+    best = None
+    for path in (f"/company/{s}/consolidated/", f"/company/{s}/"):
+        r = requests.get("https://www.screener.in" + path, headers=H, timeout=30)
+        if r.status_code != 200: continue
+        d = _parse(r.text)
+        if d and int(d["q"][-1].split()[-1]) >= min_year:
+            best = {"src": path, **d}; break
+    time.sleep(1.2)
+    return {s: best}
+
+
 def run(cfg):
     y = cfg["year"]
     store = cfg["cache"] / "screener.json"
@@ -43,15 +56,6 @@ def run(cfg):
     for s in w["Stock Name"]:
         if s in out:
             continue                                    # already fetched (use --refresh to redo)
-        best = None
-        for path in (f"/company/{s}/consolidated/", f"/company/{s}/"):
-            r = requests.get("https://www.screener.in" + path, headers=H, timeout=30)
-            if r.status_code != 200: continue
-            d = _parse(r.text)
-            # stale consolidated statements (latest quarter before the study year) -> try standalone
-            if d and int(d["q"][-1].split()[-1]) >= y:
-                best = {"src": path, **d}; break
-        out[s] = best
-        print(f"  {s}: {best['src'] if best else 'NONE'}")
-        time.sleep(1.2)
+        out.update(fetch_one(s, y))
+        print(f"  {s}: {out[s]['src'] if out[s] else 'NONE'}")
     store.write_text(json.dumps(out))

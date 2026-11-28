@@ -162,6 +162,11 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
 .ex-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #ex-table td.tdwrap{white-space:normal;text-align:left;max-width:280px}
 .linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline}
+.ltag{font-family:var(--f-mono);font-size:10.5px;padding:2px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+.ltag.t-B{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--sheet))}
+.ltag.t-N{color:var(--up);border-color:var(--up);background:color-mix(in srgb,var(--up) 10%,var(--sheet))}
+.ltag.t-R{color:var(--rs);border-color:var(--rs);background:color-mix(in srgb,var(--rs) 10%,var(--sheet))}
+.liverow{cursor:pointer}.liverow:hover td,.liverow:focus-visible td{background:var(--chip)}
 .grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .gseg button{font-family:var(--f-mono);font-size:12px;padding:6px 12px;background:var(--sheet);color:var(--ink);border:0;cursor:pointer}
 .gseg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
@@ -269,7 +274,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
   <p class="thesis" id="thesis"></p>
   <div class="grp" role="group" aria-label="Which stocks the summaries use">
     <span class="eyebrow">Group</span>
-    <div class="seg gseg"><button data-group="1" aria-pressed="true"></button><button data-group="2" aria-pressed="false"></button><button data-group="all" aria-pressed="false"></button></div>
+    <div class="seg gseg"><button data-group="1" aria-pressed="true"></button><button data-group="2" aria-pressed="false"></button><button data-group="all" aria-pressed="false"></button><button data-group="L" aria-pressed="false" hidden></button></div>
     <span class="note">Every summary, chart list and scan figure below follows this choice. Tier 1 = 2025 move of 200% or more; Tier 2 = 100–200%.</span>
   </div>
   <div class="facts"><span>Prices: Dhan daily (split-adjusted)</span><span>Benchmark: Nifty Smallcap 250</span><span>Results: Screener.in quarterly</span><span>Window: Jan-2024 → Mar-2026</span></div>
@@ -292,6 +297,13 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
     <div class="anat" id="anat"></div>
     <p class="note">Click a row to open its chart. The green leg is what you could still capture after the most confirmed entry.</p>
   </div>
+</section>
+
+<section id="live-sec" hidden>
+  <div class="sec-head"><div class="eyebrow">Live scan · today's market</div><h2>Stocks setting up like the 2025 winners</h2>
+    <p class="muted" id="live-meta"></p></div>
+  <div class="panel"><div class="tbl-wrap"><table id="live-table"></table></div>
+    <p class="note">Rules: liquid (average turnover ≥ ₹<span id="live-min"></span> cr over 30 sessions), above the 50-day average, and at least one stage tag. <b>Breakout</b> = close above the prior 50-day high on ≥2× volume in the last 10 sessions. <b>New 52w high</b> = in the last 20 sessions with the trend aligned. <b>RS leader</b> = relative strength at a 52-week high in the last 10 sessions while price is still ≥5% below its own high (in 2025, RS led price in most winners). Score = checks passed of 9. A watchlist from the 2025 pattern, not a recommendation. Click a row to open its chart.</p></div>
 </section>
 
 <section id="bench-sec">
@@ -473,7 +485,8 @@ let SHOWRM=false;   // watchlist: show removed stocks (struck through) for undo
 const exKey=s=>s.replace(/[^A-Za-z0-9_\-~:@]/g,c=>'+'+c.charCodeAt(0).toString(16));   // GVT&D -> GVT+26D
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let exDb=null,exMode='local';
-const GAall=()=>GROUP==='all'?A:A.filter(r=>String(r.tier)===GROUP);
+const LIVE=null;   // live scan meta (null when no scan was run)
+const GAall=()=>GROUP==='all'?A.filter(r=>r.tier!=='L'):A.filter(r=>String(r.tier)===GROUP);
 const GA=()=>GAall().filter(r=>!EX[r.stock]);
 const cnt=(k,g=GA())=>g.filter(r=>r.checks[k]===true).length;
 const has=(k,g=GA())=>g.filter(r=>r.checks[k]!=null).length;
@@ -484,7 +497,7 @@ const ln=x=>Math.log(x);
 function regCount(g,key){const c={G:0,A:0,R:0};g.forEach(r=>{const x=regAt(r[key]);if(x&&x.s)c[x.s]++});return c}
 function regMix(g,key){const c=regCount(g,key);return `${c.G} of ${g.length} broke out with the market in an uptrend (${c.A} mixed, ${c.R} downtrend).`}
 function renderSummary(){
- const g=GA(),n=g.length,M=f=>med(g.map(f)),rets=g.map(r=>r.calc_return);
+ const g=GROUP==='L'?A.filter(r=>r.tier!=='L'&&!EX[r.stock]):GA(),n=g.length,M=f=>med(g.map(f)),rets=g.map(r=>r.calc_return);
  const inWin=g.filter(r=>r.low_date>='2025-01-01'&&r.low_date<='2025-04-30').length;
  const nhN=g.filter(r=>r.nh_date).length;
  document.querySelectorAll('.g-n').forEach(e=>e.textContent=n);
@@ -511,8 +524,20 @@ function renderSummary(){
   rs:'+'+Math.round(M(r=>r.rs_gain_low_to_bo)),bo:`${cnt('bo_volume',g)} of ${n}`,ud:`${cnt('accumulation',g)} of ${n}`,days:Math.round(M(r=>r.days_low_to_bo)),
   gain:fmtPct(M(r=>r.gained_before_bo)),nh:`${nhN} of ${n}`,nhvol:(+M(r=>r.nh_vol_x)).toFixed(1),trend:`${cnt('nh_trend',g)} of ${nhN}`,earn:`${g.filter(r=>r.earn_type!=='Weak / none').length} of ${n}`,boq:`${g.filter(r=>r.bo_after_result).length} of ${n}`,rgbo:(c=>`${c.G} of ${n} broke out with the Smallcap 250 in an uptrend, ${c.A} in a mixed market and ${c.R} in a downtrend. A downtrend breakout is an early leader, but it needs more confirmation.`)(regCount(g,'bo_date'))};
  document.querySelectorAll('[data-st]').forEach(e=>e.textContent=ST[e.dataset.st]);
- const lbl={'1':`200%+ · ${A.filter(r=>r.tier===1).length}`,'2':`100–200% · ${A.filter(r=>r.tier===2).length}`,'all':`All · ${A.length}`};
+ const lbl={'1':`200%+ · ${A.filter(r=>r.tier===1).length}`,'2':`100–200% · ${A.filter(r=>r.tier===2).length}`,'all':`All · ${A.filter(r=>r.tier!=='L').length}`,'L':`Live scan · ${A.filter(r=>r.tier==='L').length}`};
+ const lb=document.querySelector('[data-group="L"]');if(lb)lb.hidden=!LIVE;
  document.querySelectorAll('[data-group]').forEach(b=>{b.textContent=lbl[b.dataset.group];b.setAttribute('aria-pressed',b.dataset.group===GROUP)});
+}
+function renderLive(){
+ const sec=$('#live-sec');if(!LIVE){sec.hidden=true;return}sec.hidden=false;
+ const L=A.filter(r=>r.tier==='L'&&!EX[r.stock]);
+ $('#live-min').textContent=LIVE.min_turnover_cr;
+ $('#live-meta').innerHTML=`As of <b>${fmtD(LIVE.as_of)}</b>. Market regime now: <b style="color:var(${REGV[LIVE.regime]})">${REGN[LIVE.regime]}</b> since ${fmtD(LIVE.regime_since)}. Scanned ${LIVE.universe.toLocaleString('en-IN')} NSE equities: ${LIVE.liquid} liquid, ${LIVE.tagged} with a stage tag; the top ${L.length} by score are listed.`;
+ const tag=x=>`<span class="ltag t-${x[0]}">${x}</span>`;
+ $('#live-table').innerHTML='<tr><th>Stock</th><th>Stage</th><th>Score</th><th>From 52w high</th><th>RS 52w high</th><th>Turnover</th><th>Earnings</th><th>Latest result</th></tr>'+L.map(r=>{
+  const q=[...(r.earnings||[])].filter(e=>e.rd<=r.as_of).pop();
+  return `<tr class="liverow" tabindex="0" data-s="${esc(r.stock)}"><td><button class="linkbtn">${esc(r.stock)}</button></td><td class="tdwrap">${r.tags.map(tag).join(' ')}</td><td>${r.score}/9</td><td class="${r.pct_from_hi>=-5?'pos':''}">${fmtPct(r.pct_from_hi)}</td><td>${r.rs_hi_date?fmtD(r.rs_hi_date):'—'}</td><td>₹${Math.round(r.median_turnover_cr)} cr</td><td>${r.earn_type}</td><td>${q?`${q.est?'~':''}${q.q}: ${q.np_yoy==null?'—':q.np_yoy===999?'TA':fmtPct(q.np_yoy)}${q.react!=null?` · day ${fmtPct(q.react)}`:''}`:'—'}</td></tr>`}).join('');
+ document.querySelectorAll('.liverow').forEach(tr=>{const go=()=>{setGroup('L');select(tr.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
 }
 function setGroup(gp){
  GROUP=gp;try{localStorage.setItem('winners-group',gp)}catch(e){}
@@ -544,9 +569,9 @@ function addDays(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);r
 function allMarkers(r,rows){
  const M=[];const add=(d,o,kind)=>{const t=snap(rows,d);if(t)M.push({time:t,kind,...o})};
  add(r.low_date,{position:'belowBar',shape:'arrowUp',color:css('--up'),text:'▲ Low'},'k');
- add(r.bo_date,{position:'belowBar',shape:'arrowUp',color:css('--accent'),text:'▲ BO '+r.bo_vol_x+'×'},'k');
+ if(!r.no_bo)add(r.bo_date,{position:'belowBar',shape:'arrowUp',color:css('--accent'),text:'▲ BO '+r.bo_vol_x+'×'},'k');
  if(r.nh_date)add(r.nh_date,{position:'belowBar',shape:'circle',color:css('--rs'),text:'● 52wH'},'k');
- add(r.high_date,{position:'aboveBar',shape:'arrowDown',color:css('--down'),text:'▼ Top'},'k');
+ if(r.tier!=='L')add(r.high_date,{position:'aboveBar',shape:'arrowDown',color:css('--down'),text:'▼ Top'},'k');
  r.earnings.forEach(e=>{if(e.rd<rows[0][0]||e.rd>rows[rows.length-1][0])return;const np=e.np_yoy==null?'':e.np_yoy===999?' TA':' '+fmtPct(e.np_yoy);add(e.est?e.rd:(e.react_date||e.rd),{position:'aboveBar',shape:'square',color:e.np_yoy==null?css('--muted'):(e.np_yoy>=0?css('--up'):css('--down')),text:(e.est?'~Q':'Q')+np+(!e.est&&e.react!=null?` · day ${e.react>0?'+':''}${e.react}%`:''),est:!!e.est},'q')});
  return M.sort((a,b)=>a.time.localeCompare(b.time));
 }
@@ -605,7 +630,7 @@ function rsStory(s){
  const gap=(a,b)=>Math.round((new Date(rows[b][0])-new Date(rows[a][0]))/864e5);
  const out=[];
  const ixFall=(rows[k.il][IXC]/rows[k.ip][IXC]-1)*100,stFall=(rows[k.il][4]/rows[k.ip][4]-1)*100;
- out.push(['Through the crash',`From the Smallcap 250's high (${D(k.ip)}) to its 2025 low (${D(k.il)}), the index moved ${fmtPct(ixFall)} and ${s} moved ${fmtPct(stFall)}. ${stFall>ixFall+5?'The stock held up better than the market.':stFall<ixFall-5?'The stock fell harder than the market, so the low was a washout.':'The stock fell roughly in line with the market.'}`]);
+ if(A.find(x=>x.stock===s).tier!=='L')out.push(['Through the crash',`From the Smallcap 250's high (${D(k.ip)}) to its 2025 low (${D(k.il)}), the index moved ${fmtPct(ixFall)} and ${s} moved ${fmtPct(stFall)}. ${stFall>ixFall+5?'The stock held up better than the market.':stFall<ixFall-5?'The stock fell harder than the market, so the low was a washout.':'The stock fell roughly in line with the market.'}`]);
  const lead=gap(k.lo,k.iL);
  out.push(['RS bottom',`The RS line bottomed on ${D(k.lo)}, ${lead>3?lead+' days before':lead<-3?(-lead)+' days after':'the same week as'} the price low (${D(k.iL)}). ${lead>3?'RS turning up while price still fell is the earliest sign of a leader.':'RS and price bottomed together, so there was no early warning here.'}`]);
  if(k.turn!=null){const ixAfter=(rows[k.il][IXC]/rows[k.turn][IXC]-1)*100;out.push(['RS turns up',`On ${D(k.turn)} the RS line rose above its 50-day average while that average was rising: the start of outperformance. ${k.turn<k.il&&ixAfter<-1?`The index then fell another ${Math.abs(ixAfter).toFixed(1)}% into its low, and the stock kept outperforming through it.`:`That was ${gap(k.turn,k.iB)} days before the price breakout.`}`])}
@@ -976,6 +1001,12 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();stepBar((e.key==='ArrowRight'?1:-1)*(e.shiftKey?10:1));
 });
 function autoRead(r){
+ if(r.tier==='L'){const p=[`Live candidate (${r.tags.join(', ')}), as of ${fmtD(r.as_of)}.`,
+   `It is ${fmtPct(r.calc_return)} above its 1-year low (${fmtD(r.low_date)}), after a ${Math.round(r.drawdown_into_low)}% fall into that low, and ${fmtPct(r.pct_from_hi)} from its 52-week high.`,
+   r.rs_hi_date?`Its RS line made a 52-week high on ${fmtD(r.rs_hi_date)}${r.pct_from_hi<=-5?' while price was still below its own high: the early-leader signal.':'.'}`:'',
+   r.no_bo?'No volume breakout above the 50-day high yet.':`It broke above its 50-day high on ${fmtD(r.bo_date)} on ${r.bo_vol_x}× volume.`,
+   `Earnings: ${r.earn_type.toLowerCase()}. Average turnover ₹${r.median_turnover_cr} cr a day.`,
+   'Generated from the data. This is a watchlist built from the 2025 pattern, not a recommendation.'];return p.filter(Boolean).join(' ')}
  const p=[`Moved ${fmtPct(r.calc_return)} from ${fmtD(r.low_date)} to ${fmtD(r.high_date)}.`,
   `It fell ${Math.round(r.drawdown_into_low)}% from its 52-week high into the low, then beat the Smallcap 250 by ${Math.round(r.rs_gain_low_to_bo)} points to the breakout on ${fmtD(r.bo_date)} (${r.bo_vol_x}× volume).`,
   r.nh_date?`It reclaimed its 52-week high on ${fmtD(r.nh_date)}, with ${fmtPct(r.nh_to_high)} still to come.`:'It never reclaimed its 52-week high in the window.',
@@ -992,13 +1023,15 @@ function select(s){
  document.querySelectorAll('.pitem').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));
  {const a=$('#c-name');a.textContent=r.stock;a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent('NSE:'+r.stock.replace(/[&-]/g,'_'));a.title=`Open ${r.stock} on TradingView (new tab)`}$('#c-ret').textContent=fmtPct(r.calc_return)+' in 2025 · Tier '+r.tier;
  $('#c-ind').textContent=r.industry;
- $('#timeline').innerHTML=[['Low',r.low_date,'−'+Math.round(r.drawdown_into_low)+'% from 52w high'],['Breakout',r.bo_date,fmtPct(r.gained_before_bo)+' off low · '+r.days_low_to_bo+'d'],['52w-high reclaim',r.nh_date,r.nh_date?fmtPct(r.nh_gained_from_low)+' off low':'not reached'],['Top',r.high_date,r.nh_to_high!=null?fmtPct(r.nh_to_high)+' after reclaim':fmtPct(r.bo_to_high)+' after BO']]
+ if(r.tier==='L')$('#c-ret').textContent=`${fmtPct(r.calc_return)} off its 1-year low · Live: ${r.tags.join(', ')}`;
+ $('#timeline').innerHTML=(r.tier==='L'?[['1-year low',r.low_date,'−'+Math.round(r.drawdown_into_low)+'% from the prior high'],['Breakout',r.no_bo?null:r.bo_date,r.no_bo?'none in the last 10 sessions':r.bo_vol_x+'× volume'],['New 52w high',r.nh_date,r.nh_date?'':'not in the last 20 sessions'],['As of',r.as_of,fmtPct(r.pct_from_hi)+' vs 52w high']]:[['Low',r.low_date,'−'+Math.round(r.drawdown_into_low)+'% from 52w high'],['Breakout',r.bo_date,fmtPct(r.gained_before_bo)+' off low · '+r.days_low_to_bo+'d'],['52w-high reclaim',r.nh_date,r.nh_date?fmtPct(r.nh_gained_from_low)+' off low':'not reached'],['Top',r.high_date,r.nh_to_high!=null?fmtPct(r.nh_to_high)+' after reclaim':fmtPct(r.bo_to_high)+' after BO']])
   .map(([k,d,x])=>{const g=d?regAt(d):null;return `<div class="tl"><span class="k">${k}</span><span class="d">${fmtD(d)}</span><span class="x">${x}</span>${g&&g.s?`<span class="x" style="color:var(${REGV[g.s]})">Market: ${REGN[g.s]}</span>`:''}</div>`}).join('');
  $('#r-score').textContent=r.score;
  const liq=r.median_turnover_cr;
  $('#r-chips').innerHTML=[`<span class="chip">${archetype(r)}</span>`,`<span class="chip ${r.earn_type==='Weak / none'?'bad':'good'}">Earnings: ${r.earn_type}</span>`,`<span class="chip ${liq<1?'bad':''}">₹${liq<1?liq.toFixed(2):liq.toFixed(1)} cr/day</span>`].join('');
  const vals={washout:'−'+Math.round(r.drawdown_into_low)+'%',rs_thrust:'+'+Math.round(r.rs_gain_low_to_bo)+' pts',higher_low:r.held_higher_low==null?'n/a':'',bo_volume:r.bo_vol_x+'×',accumulation:r.updown_vol+'',nh_trend:'',rs_new_high:'',earnings:'',liquidity:'₹'+liq+' cr'};
- $('#r-checks').innerHTML=CHK.map(([k,l])=>{const v=r.checks[k];const m=v===true?'<span class="m y">✓</span>':v===false?'<span class="m n">✗</span>':'<span class="m na">–</span>';return `<li>${m}<span>${l}</span><span class="val">${vals[k]||''}</span></li>`}).join('');
+ const LV={rs_new_high:r.rs_hi_date?fmtD(r.rs_hi_date):'',near_high:r.pct_from_hi!=null?fmtPct(r.pct_from_hi):'',bo_volume:r.no_bo?'':r.bo_vol_x+'×',accumulation:r.updown_vol+'',market:LIVE?REGN[LIVE.regime]:''};
+ $('#r-checks').innerHTML=(r.tier==='L'&&LIVE?LIVE.checks:CHK).map(([k,l])=>{const v=r.checks[k];if(r.tier==='L')vals[k]=LV[k]||'';const m=v===true?'<span class="m y">✓</span>':v===false?'<span class="m n">✗</span>':'<span class="m na">–</span>';return `<li>${m}<span>${l}</span><span class="val">${vals[k]||''}</span></li>`}).join('');
  $('#r-read').textContent=READ[s]||autoRead(r);
  renderMark();renderRm();
  $('#r-rs').innerHTML=rsStory(s).map(([k,v])=>`<li><span class="k">${k}</span><span>${v}</span></li>`).join('');
@@ -1013,6 +1046,7 @@ function select(s){
 }
 renderSummary();list();select([...GA()].sort((a,b)=>b.calc_return-a.calc_return)[0].stock);
 renderSummary();   // re-run now that the RS helpers exist
+renderLive();
 
 /* ---- not-a-winner marks: shared page data (db) when available, else this browser ---- */
 function exLocalLoad(){try{return JSON.parse(localStorage.getItem('winners-excluded')||'{}')}catch(e){return {}}}
