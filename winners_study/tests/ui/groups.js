@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1440,height:1000}});
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2000);
+const snap=()=>p.evaluate(()=>({grp:GROUP,thesis:document.getElementById('thesis').textContent.slice(0,140),list:document.querySelectorAll('.pitem').length,anat:document.querySelectorAll('.arow').length,cur,stage2:document.querySelectorAll('.stage p')[1].textContent.slice(-95),rules:[...document.querySelectorAll('[data-st]')].map(e=>e.dataset.st+'='+e.textContent).join(' | ')}));
+const g1=await snap();
+await p.screenshot({path:process.argv[3]});
+await p.click('[data-group="2"]');await p.waitForTimeout(300);const g2=await snap();
+await p.screenshot({path:process.argv[4]});
+await p.click('[data-group="all"]');await p.waitForTimeout(300);const ga=await snap();
+const bad=await p.evaluate(()=>{const o=[];for(const r of A){try{select(r.stock);rsStory(r.stock);notable(r.stock)}catch(e){o.push(r.stock+':'+e.message)}}return o});
+const auto=await p.evaluate(()=>{select('GRSE');return document.getElementById('r-read').textContent});
+await p.click('[data-group="1"]');
+console.log(JSON.stringify({errs,g1,g2,ga,bad,auto},null,1));await b.close()})();

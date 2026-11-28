@@ -60,6 +60,7 @@ def score(a):
 def run(cfg):
     Y=cfg["year"];cache=cfg["cache"];rw=cfg["retest_window"];pw=cfg["prior_low_window"]
     w=read_inputs(cfg);scr=json.loads((cache/"screener.json").read_text())
+    rdp=cache/"result_dates.json";RD=json.loads(rdp.read_text()) if rdp.exists() else {}
     IX=pd.read_csv(cache/"dhan"/"INDEX.csv",parse_dates=["date"]).drop_duplicates("date",keep="last").set_index("date")
     ix=IX.close;ixc=ix.pct_change()*100
     out=[];charts={}
@@ -112,7 +113,8 @@ def run(cfg):
         for k,lbl in enumerate(q):
             try: qe=qdate(lbl)
             except Exception: continue
-            eq.append({"q":lbl,"rd":str(result_date(qe).date()),"sales":sc["sales"][k] if sc.get("sales") else None,"np":sc["np"][k] if sc.get("np") else None,
+            act=(RD.get(s) or {}).get(lbl)
+            eq.append({"q":lbl,"rd":act or str(result_date(qe).date()),"est":act is None,"sales":sc["sales"][k] if sc.get("sales") else None,"np":sc["np"][k] if sc.get("np") else None,
                        "eps":sc["eps"][k] if sc.get("eps") else None,"sales_yoy":yoy(sc.get("sales") or [],q,k),"np_yoy":yoy(sc.get("np") or [],q,k)})
         known=[e for e in eq if pd.Timestamp(e["rd"])<=bo]
         last2=known[-2:]
@@ -156,6 +158,21 @@ def run(cfg):
         rec["held_higher_low"]=bool(a>b*1.02) if not post_ipo and pd.notna(a) and pd.notna(b) else None
         rec["rs_gain_low_to_bo"]=round(rec["gained_before_bo"]-(ix.asof(bo)/ix.asof(L)-1)*100,1)
         rec["index_ret"]=round((ix.asof(H)/ix.asof(L)-1)*100,1)
+        # reaction to each actual result: the result day or the next session, whichever traded more
+        for e in eq:
+            if e["est"]: continue
+            j=d.index.searchsorted(pd.Timestamp(e["rd"]))
+            if j<=0 or j>=len(d): continue
+            k2=j+1 if j+1<len(d) and d.volume.iloc[j+1]>d.volume.iloc[j] else j
+            e["react_date"]=str(d.index[k2].date())
+            e["react"]=round(float((d.close.iloc[k2]/d.close.iloc[k2-1]-1)*100),1)
+            e["react_vx"]=round(float(d.volume.iloc[k2]/d.v50.iloc[k2-1]),1) if d.v50.iloc[k2-1] else None
+        rx=[e for e in eq if e.get("react_date")]
+        def near_result(t_,days=10):
+            hits=[e for e in rx if 0<=(t_-pd.Timestamp(e["react_date"])).days<=days]
+            return hits[-1]["q"] if hits else None
+        rec["bo_after_result"]=near_result(bo)
+        rec["nh_after_result"]=near_result(nh) if nh is not None else None
         out.append(rec)
         cs=d.loc[max(d.index[0],bo-pd.Timedelta(days=300)):min(d.index[-1],H+pd.Timedelta(days=75))]
         r2=lambda v:None if pd.isna(v) else round(float(v),2)

@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1440,height:1000}});
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+await p.evaluate(()=>{try{localStorage.removeItem('winners-excluded')}catch(e){}});await p.reload();await p.waitForTimeout(1800);
+await p.evaluate(()=>{select('KIOCL');document.querySelector('.ws').scrollIntoView()});await p.waitForTimeout(200);
+const st=()=>p.evaluate(()=>({n:document.querySelector('.g-n').textContent,inList:!!document.querySelector('.pitem[data-s="KIOCL"]'),btn:document.getElementById('rm-btn').textContent,foot:document.getElementById('wl-rm').hidden?'':document.getElementById('wl-rm').textContent}));
+const s0=await st();
+await p.click('#rm-btn');await p.waitForTimeout(100);
+const def=await p.$eval('#rm-reason',e=>e.value);
+await p.fill('#rm-note',"Very illiquid, can't be replicated in other stocks");
+await p.screenshot({path:process.argv[3],clip:{x:0,y:0,width:760,height:300}});
+await p.click('#rm-pop button[type=submit]');await p.waitForTimeout(200);
+const s1=await st();
+await p.click('#next');await p.waitForTimeout(200);const s2=await st();
+await p.click('#wl-rm');await p.waitForTimeout(100);const s3=await st();
+await p.evaluate(()=>select('KIOCL'));await p.click('#rm-btn');await p.waitForTimeout(200);const s4=await st();
+console.log(JSON.stringify({errs,s0,def,s1,s2,s3,s4},null,1));await b.close()})();

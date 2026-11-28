@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1440,height:1000}});
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+await p.evaluate(()=>{try{localStorage.removeItem('winners-ind')}catch(e){};select('KRISHANA');document.querySelector('.ws').scrollIntoView()});await p.waitForTimeout(400);
+await p.screenshot({path:process.argv[3],clip:{x:180,y:130,width:1250,height:560}});
+await p.evaluate(()=>select('GABRIEL'));await p.waitForTimeout(300);
+const bb=await (await p.$('#chart')).boundingBox();
+await p.click('#ms-toggle');await p.mouse.click(bb.x+bb.width*.45,bb.y+bb.height*.42);await p.mouse.click(bb.x+bb.width*.8,bb.y+bb.height*.12);await p.waitForTimeout(200);
+await p.screenshot({path:process.argv[4],clip:{x:180,y:130,width:1250,height:560}});
+await p.click('#rp-toggle');await p.check('#rp-blind');await p.click('[data-jump="top"]');await p.waitForTimeout(200);const blind=await p.evaluate(()=>S.blind);
+console.log(JSON.stringify({errs,blind}));await b.close()})();

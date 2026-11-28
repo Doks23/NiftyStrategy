@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});const p=await ctx.newPage();
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+await p.evaluate(()=>{try{localStorage.removeItem('winners-ind')}catch(e){};select('GABRIEL');document.querySelector('.ws').scrollIntoView()});await p.waitForTimeout(300);
+await p.click('#vc-btn');await p.waitForTimeout(400);
+const s1=await p.evaluate(()=>({panes:chart.panes().length,rgVis:S.rg.options().visible,ribbonBars:S.rg.data().filter(d=>d.color).length,markers:S.rgMk.markers().length}));
+await p.screenshot({path:process.argv[3]});
+await p.click('[data-ind="rg"]');await p.waitForTimeout(150);const off=await p.evaluate(()=>({rgVis:S.rg.options().visible,markers:S.rgMk.markers().length}));
+await p.click('[data-ind="rg"]');await p.waitForTimeout(150);
+await p.click('#rp-toggle');await p.click('[data-jump="low"]');await p.waitForTimeout(150);
+const rp=await p.evaluate(()=>{const t=C[cur][rp.i][0];return {ok:S.rgMk.markers().every(m=>m.time<=t)&&S.rg.data().at(-1).time===t}});await p.click('#rp-toggle');
+const [dl]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.click('#pr-btn')]);await dl.saveAs(process.argv[4]);
+await p.click('#vc-btn');await p.waitForTimeout(300);const back=await p.evaluate(()=>({panes:chart.panes().length,ixMk:S.ixMk.markers().length,rgMk:S.rgMk}));
+console.log(JSON.stringify({errs,s1,off,rp,back}));await b.close()})();

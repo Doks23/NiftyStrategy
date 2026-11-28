@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await b.newPage({viewport:{width:1440,height:1000}});
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+await p.evaluate(()=>{document.querySelector('.pitem[data-s="GABRIEL"]').click()});
+await p.evaluate(()=>document.querySelector('.ws').scrollIntoView());await p.waitForTimeout(300);
+await p.click('#ms-toggle');
+const bb=await (await p.$('#chart')).boundingBox();
+const hint1=await p.$eval('#ms-hint',e=>e.textContent);
+await p.mouse.click(bb.x+bb.width*0.45,bb.y+bb.height*0.42);
+await p.mouse.move(bb.x+bb.width*0.80,bb.y+bb.height*0.12,{steps:5});
+const live=await p.$eval('#ms-lab',e=>e.hidden?'hidden':e.textContent);
+await p.mouse.click(bb.x+bb.width*0.80,bb.y+bb.height*0.12);await p.waitForTimeout(200);
+const lab=await p.$eval('#ms-lab',e=>e.textContent);
+await p.screenshot({path:process.argv[3]});
+// verify maths against chart data
+const chk=await p.evaluate(()=>({a:MS.a,b:MS.b,pct:((MS.b.price/MS.a.price-1)*100).toFixed(2),da:C[cur][MS.a.i][0],db:C[cur][MS.b.i][0]}));
+await p.mouse.wheel(0,-300);await p.waitForTimeout(300);const afterZoom=await p.$eval('#ms-box',e=>!e.hidden);
+await p.keyboard.press('Escape');const cleared=await p.$eval('#ms-lab',e=>e.hidden);
+console.log(JSON.stringify({errs,hint1,live,lab,chk,afterZoom,cleared}));await b.close()})();

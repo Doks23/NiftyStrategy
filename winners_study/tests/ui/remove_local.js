@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1440,height:1000}});const p=await ctx.newPage();
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2000);
+await p.evaluate(()=>{try{localStorage.clear()}catch(e){}});await p.reload();await p.waitForTimeout(1800);
+const st=()=>p.evaluate(()=>({n:document.querySelector('.g-n').textContent,thesis:document.getElementById('thesis').textContent.slice(0,40),list:document.querySelectorAll('.pitem').length,exItems:[...document.querySelectorAll('.pitem.ex')].map(e=>e.dataset.s),anat:document.querySelectorAll('.arow').length,table:document.getElementById('ex-table').textContent.slice(0,140),status:document.getElementById('ex-status').textContent,read:document.getElementById('r-read').textContent.slice(0,60)}));
+const s0=await st();
+await p.evaluate(()=>{select('SMLMAH')});await p.waitForTimeout(200);
+await p.click('#ex-open');await p.selectOption('#ex-reason','Takeover or corporate event');await p.fill('#ex-note','Mahindra takeover, not a chart setup');
+await p.click('#ex-form button[type=submit]');await p.waitForTimeout(300);
+const s1=await st();const banner=await p.$eval('#exbox',e=>e.textContent);
+await p.evaluate(()=>document.getElementById('ex-sec').scrollIntoView());await p.screenshot({path:process.argv[3]});
+await p.evaluate(()=>{select('GVT&D')});await p.click('#ex-open');await p.click('#ex-form button[type=submit]');await p.waitForTimeout(200);
+await p.reload();await p.waitForTimeout(1800);const s2=await st();
+await p.click('[data-undo="GVT&D"]');await p.waitForTimeout(200);const s3=await st();
+await p.evaluate(()=>{select('SMLMAH')});await p.click('#ex-undo');await p.waitForTimeout(200);const s4=await st();
+console.log(JSON.stringify({errs,s0,s1,banner,s2:{n:s2.n,ex:s2.exItems},s3:{n:s3.n,ex:s3.exItems},s4:{n:s4.n,ex:s4.exItems,table:s4.table}},null,1));await b.close()})();

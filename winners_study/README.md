@@ -31,6 +31,7 @@ Run it from the repo root. Requires `pandas`, `numpy`, `requests`, `beautifulsou
 |---|---|---|
 | `dhan` | Daily OHLCV for each stock and the benchmark index (Dhan, split-adjusted). Covers 1 Jan of the year before to 31 Mar of the year after. | `cache/<year>/dhan/*.csv` |
 | `screener` | Quarterly sales, net profit and EPS from Screener.in. Uses the consolidated page, or standalone if consolidated is stale. | `cache/<year>/screener.json` |
+| `results` | Actual quarterly-result dates: NSE board meetings whose purpose includes "Financial Results", matched to the quarter they report. | `cache/<year>/result_dates.json` |
 | `analyze` | Finds the move and its dates, computes setup metrics and earnings YoY, scores the checklist and builds the chart rows. | `cache/<year>/analysis.json`, `charts.json` |
 | `build` | Fills `pipeline/template.html` with the data. | `reports/winners_<year>.html` |
 
@@ -47,6 +48,10 @@ Each stock's tier comes from its actual low-to-high move in the year, measured o
 - `inputs/winners_2025_additions.csv`: 50 names screened from `inputs/winnerdb_2025_raw.csv`.
 
 `inputs/winnerdb_2025_screening.csv` gives the keep or remove decision and the reason for every row of the raw file. 35 were removed: 10 duplicates of names already in the study (SMLISUZU is SMLMAH), 4 that could not be verified (a rights entitlement, a missing symbol, and two whose file details don't match the NSE symbol), and 21 that moved less than 100% in 2025. That raw file's "gain from 52-week low" is measured up to the export date, not over 2025, and some figures include unadjusted splits.
+
+## Reviewing stocks
+
+**✓ Mark reviewed** next to the stock name flags the stock and jumps to the next one not yet reviewed. Reviewed stocks show a ✓ in the list. "Reviewed n of m · hide reviewed" at the bottom of the list tracks progress and hides them. The flag is saved with the published page (collection `reviewed`), or in the browser for the standalone file. **Labels** and **Results** in the Stock group switch off the key-date and quarterly-result badges.
 
 ## Removing stocks from the study
 
@@ -78,6 +83,29 @@ On the report, **✕ Remove** next to the stock name (and in the Setup score pan
 - **Volume candles** (toolbar button): each candle's width shows its volume against the 50-day average, inside its own time slot so candles never overlap. A very quiet day is a thin line; 2.5× the average or more fills the slot. The volume and index panes are hidden, and the Smallcap 250 regime stays as a strip at the foot of the chart.
 - **10/20 ribbon**: shading between EMA 10 and EMA 20, green when EMA 10 is above, red when below.
 - **Market regime** (on the Smallcap 250): uptrend when the close is above both EMA 10 and EMA 20, downtrend when below both, mixed otherwise. A new regime needs 2 consecutive closes; the change is marked on the confirming close (▲ uptrend, ● mixed, ▼ downtrend), and a thin ribbon under the index shows the current regime. It is computed once from the full index history, so every stock shows the same market signals.
-- **Result date**: an estimate, quarter end + 45 days (+60 for March), the SEBI deadline.
+- **Result date**: the NSE board-meeting date for that quarter's results. Where NSE has no record (e.g. MCX, which trades on BSE), the SEBI deadline (quarter end + 45 days, +60 for March) is used and marked `~Q`. The *day* move is on the result date or the next session, whichever traded more.
 
 Winners only: there is no comparison group, so the hit rates describe what winners looked like, not how often the setup works.
+
+## Live scan
+
+```bash
+python -m winners_study.run --year 2025 --steps live_fetch,live_scan,build   # needs a Dhan token
+```
+
+`live_fetch` downloads the last ~45 days for every NSE equity, keeps those averaging at least `live.min_turnover_cr` (₹25 cr) of daily turnover over 30 sessions, then downloads ~20 months of history for them. `live_scan` measures each stock at the latest session:
+
+- **Breakout**: close above the prior 50-day high on ≥2× volume, in the last 10 sessions.
+- **New 52w high**: in the last 20 sessions, with close > 50-day > 200-day average.
+- **RS leader**: RS at a 52-week high in the last 10 sessions while price is still ≥5% below its own high.
+
+Stocks above their 50-day average with a stage tag are scored on 9 checks: RS high, RS ahead of price, trend, near the high, breakout volume, accumulation, recent momentum burst, earnings, and market regime. The top `live.max_candidates` (40) get Screener earnings and NSE result dates. The report shows them in a "Live scan" group and table. A study stock that also appears in the scan gets a separate "(live)" entry. This is a watchlist built from the 2025 pattern, not a recommendation.
+
+## Tests
+
+```bash
+python -m winners_study.tests.run_ui --year 2025          # 21 browser checks (needs node + Playwright Chromium)
+python -m winners_study.tests.run_ui --only print_pdf,groups
+```
+
+Each script in `tests/ui/` drives the built report in headless Chromium. `ref_regime.py` and `ref_signals.py` recompute the market regime and the momentum-burst/NR7 dates in Python to cross-check the page.

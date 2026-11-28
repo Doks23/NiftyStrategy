@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1440,height:1000}});
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2000);
+await p.evaluate(()=>{try{localStorage.removeItem('winners-ind')}catch(e){}});
+const js=await p.evaluate(()=>IDX.map((x,k)=>REG.chg[k]?[x[0],REG.st[k]]:null).filter(Boolean));
+const py=JSON.parse(fs.readFileSync(process.argv[5],'utf8'));
+const same=JSON.stringify(js)===JSON.stringify(py);
+await p.evaluate(()=>{select('GABRIEL');document.querySelector('.ws').scrollIntoView()});await p.waitForTimeout(400);
+const leg=await p.$eval('#legend',e=>e.textContent);const tl=await p.$eval('#timeline',e=>e.textContent);
+const st3=await p.evaluate(()=>document.querySelectorAll('.stage p')[2].textContent);
+const rule=await p.evaluate(()=>document.querySelector('[data-st="rgbo"]').textContent);
+await p.screenshot({path:process.argv[3]});
+await p.click('[data-ind="rg"]');await p.waitForTimeout(200);const off=await p.evaluate(()=>({vis:S.rg.options().visible,mk:S.ixMk.markers().length,leg:document.getElementById('legend').textContent.includes('Mkt')}));
+await p.click('[data-ind="rg"]');await p.waitForTimeout(200);const on=await p.evaluate(()=>({vis:S.rg.options().visible,mk:S.ixMk.markers().length}));
+// replay: no marker or ribbon beyond the current bar
+await p.click('#rp-toggle');await p.click('[data-jump="low"]');await p.waitForTimeout(200);
+const rp=await p.evaluate(()=>{const t=C[cur][rp.i][0];return {t,ribbonLast:S.rg.data().at(-1).time,mkMax:S.ixMk.markers().map(m=>m.time).sort().at(-1)||null,ok:S.ixMk.markers().every(m=>m.time<=t)}});
+await p.screenshot({path:process.argv[4]});
+console.log(JSON.stringify({errs,changes:js.length,sameAsPython:same,js:js.slice(0,12),leg:leg.slice(-60),tl,st3:st3.slice(-110),rule,off,on,rp},null,1));await b.close()})();
