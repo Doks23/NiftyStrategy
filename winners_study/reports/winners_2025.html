@@ -339,7 +339,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
           <button data-ind="vol" aria-pressed="true" title="Show or hide the volume pane"><i style="background:var(--muted);height:8px;opacity:.6"></i>Volume</button>
           <button data-ind="rib" aria-pressed="true" title="10/20 ribbon: shading between EMA 10 and EMA 20, green when EMA 10 is above, red when below"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;opacity:.6"></i>Ribbon</button>
           <button data-ind="mb" aria-pressed="true" title="Momentum burst: up more than 4% on 1.4× the 21-day average volume, closing in the top 30% of the open-to-high range"><i style="background:#2196F3;height:8px"></i>MB</button>
-          <button data-ind="lbl" aria-pressed="true" title="Show or hide the key-date labels (Low, BO, 52wH, Top)"><i style="background:transparent;border:1px solid var(--accent);height:8px;width:14px;border-radius:2px"></i>Labels</button>
+          <button data-ind="lbl" aria-pressed="true" title="Show or hide the key-date labels (Low, BO, 52wH, Top) and the pre-breakout range lines"><i style="background:transparent;border:1px solid var(--accent);height:8px;width:14px;border-radius:2px"></i>Labels</button>
           <button data-ind="qlb" aria-pressed="true" title="Show or hide the quarterly-result badges"><i style="background:transparent;border:1px solid var(--up);height:8px;width:14px;border-radius:2px"></i>Results</button>
           <button data-ind="nr" aria-pressed="true" title="NR7 + inside bar: the narrowest true range of the last 7 bars, inside the previous bar"><i style="background:#E040FB;height:8px"></i>NR7</button>
         </div></div>
@@ -740,7 +740,7 @@ function render(i){
  const eS=E=>sl.map((x,k)=>({time:x[0],value:E[k]})).filter(z=>z.value!=null);S.e10.setData(eS(S.E10));S.e20.setData(eS(S.E20));S.ie10.setData(eS(S.IE10));S.ie20.setData(eS(S.IE20));applyInd();
  S.vol.setData(sl.map(x=>({time:x[0],value:x[5],color:x[4]>=x[1]?S.ua:S.da})));
  const t=rows[i][0];
- const bx=t>=r.bo_date?rows.filter(x=>x[0]>=r.base_start&&x[0]<=r.bo_date):[];
+ const bx=IND.lbl&&!r.no_bo&&t>=r.bo_date?rows.filter(x=>x[0]>=r.base_start&&x[0]<=r.bo_date):[];   // pre-breakout range: part of the labels
  S.bh.setData(bx.map(x=>({time:x[0],value:r.base_hi})));S.bl.setData(bx.map(x=>({time:x[0],value:r.base_lo})));
  const blind=rp.on&&$('#rp-blind').checked;
  S.mk.setMarkers([]);   // labels are drawn as tinted badges (Badges primitive)

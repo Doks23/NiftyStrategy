@@ -36,7 +36,7 @@ CHECKS = {
     "tinted_labels":      (["a.png", "b.png"], lambda d: d["blind"] is True),
     "reviewed_flag":      (["a.png"], lambda d: d["a"]["cur"] != d["first"] and d["a"]["foot"].startswith("Reviewed 1 of") and not d["hid"]["firstListed"] and d["kept"]["rev"] and d["cleared"]),
     "live_scan":          (["a.png", "b.png"], lambda d: d.get("skipped") or (d["rows"] > 0 and d["st"]["grp"] == "L" and d["st"]["cur"] == d["first"] and d["st"]["checks"] == 9 and "Live" in d["st"]["ret"] and "stocks gained" in d["st"]["thesis"])),
-    "label_toggles":      (["a.png"], lambda d: d["changed"] and d["st"]["pressed"] == ["false", "false"] and d["kept"] == {"lbl": False, "qlb": False}),
+    "label_toggles":      (["a.png"], lambda d: d["changed"] and d["st"]["range"] == 0 and d["st"]["pressed"] == ["false", "false"] and d["kept"] == {"lbl": False, "qlb": False}),
 }
 
 
