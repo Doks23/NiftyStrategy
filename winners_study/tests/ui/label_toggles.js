@@ -10,7 +10,7 @@ const on=await px();
 await p.click('[data-ind="lbl"]');await p.waitForTimeout(200);const noLbl=await px();
 await p.click('[data-ind="qlb"]');await p.waitForTimeout(200);const none=await px();
 await p.screenshot({path:process.argv[3],clip});
-const st=await p.evaluate(()=>({lbl:IND.lbl,qlb:IND.qlb,pressed:[document.querySelector('[data-ind="lbl"]').getAttribute('aria-pressed'),document.querySelector('[data-ind="qlb"]').getAttribute('aria-pressed')]}));
+const st=await p.evaluate(()=>({range:S.bh.data().length+S.bl.data().length,lbl:IND.lbl,qlb:IND.qlb,pressed:[document.querySelector('[data-ind="lbl"]').getAttribute('aria-pressed'),document.querySelector('[data-ind="qlb"]').getAttribute('aria-pressed')]}));
 await p.reload();await p.waitForTimeout(1500);const kept=await p.evaluate(()=>({lbl:IND.lbl,qlb:IND.qlb}));
 await p.evaluate(()=>{document.querySelector('[data-ind="lbl"]').click();document.querySelector('[data-ind="qlb"]').click()});
 console.log(JSON.stringify({errs,changed:on!==noLbl&&noLbl!==none,st,kept}));await b.close()})();
