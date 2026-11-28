@@ -34,6 +34,8 @@ CHECKS = {
     "pane_toggles":       (["a.png", "b.png", "x.pdf"], lambda d: [d["a"]["panes"], d["c"]["panes"], d["f"]["panes"]] == [3, 1, 3]),
     "result_badges":      (["a.png", "b.png"], lambda d: d["libQ"] == 0),
     "tinted_labels":      (["a.png", "b.png"], lambda d: d["blind"] is True),
+    "reviewed_flag":      (["a.png"], lambda d: d["a"]["cur"] != d["first"] and d["a"]["foot"].startswith("Reviewed 1 of") and not d["hid"]["firstListed"] and d["kept"]["rev"] and d["cleared"]),
+    "label_toggles":      (["a.png"], lambda d: d["changed"] and d["st"]["pressed"] == ["false", "false"] and d["kept"] == {"lbl": False, "qlb": False}),
 }
 
 

@@ -148,6 +148,11 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
 .rm-btn.on{color:var(--down)!important;border-color:color-mix(in srgb,var(--down) 45%,transparent)!important;background:color-mix(in srgb,var(--down) 8%,transparent)!important}
 .rm-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:20;width:min(320px,calc(100vw - 48px));display:flex;flex-direction:column;gap:6px;padding:12px;font-size:13px;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .rm-pop select,.rm-pop input{font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink);min-width:0}
+.rv-btn{font-family:var(--f-mono);font-size:11.5px;padding:4px 9px;margin-left:4px;border-radius:999px!important;border:1px solid var(--rule)!important;color:var(--muted)!important;white-space:nowrap}
+.rv-btn:hover{color:var(--up)!important;border-color:var(--up)!important}
+.rv-btn.on{color:var(--up)!important;border-color:color-mix(in srgb,var(--up) 45%,transparent)!important;background:color-mix(in srgb,var(--up) 9%,transparent)!important}
+.pitem.rv{opacity:.62}.pitem.rv[aria-current="true"]{opacity:1}.rvt{margin-left:6px;color:var(--up);font-weight:700}
+.pitem[aria-current="true"] .rvt{color:#fff}
 .wl-foot{font-family:var(--f-mono);font-size:11px;color:var(--muted)!important;padding:8px;border-top:1px solid var(--rule)!important;text-align:left;cursor:pointer}
 .wl-foot:hover{color:var(--ink)!important}
 .exbtn{font-family:var(--f-mono);font-size:12px;padding:6px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
@@ -314,6 +319,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
         <button class="ic" id="prev" aria-label="Previous stock" title="Previous stock ([)">‹</button>
         <div class="ws-name"><a class="tk" id="c-name" href="https://www.tradingview.com/" target="_blank" rel="noopener" title="Open on TradingView"></a><span class="ret" id="c-ret"></span><span class="ind" id="c-ind"></span></div>
         <button class="ic" id="next" aria-label="Next stock" title="Next stock (])">›</button>
+        <button class="rv-btn" id="rv-btn" type="button" title="Flag this stock as reviewed and go to the next one">✓ Mark reviewed</button>
         <button class="rm-btn" id="rm-btn" type="button" title="Remove this stock from the study (you can undo)">✕ Remove</button>
         <form class="rm-pop" id="rm-pop" hidden>
           <label for="rm-reason">Why remove it?</label><select id="rm-reason"></select>
@@ -331,6 +337,8 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
           <button data-ind="vol" aria-pressed="true" title="Show or hide the volume pane"><i style="background:var(--muted);height:8px;opacity:.6"></i>Volume</button>
           <button data-ind="rib" aria-pressed="true" title="10/20 ribbon: shading between EMA 10 and EMA 20, green when EMA 10 is above, red when below"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;opacity:.6"></i>Ribbon</button>
           <button data-ind="mb" aria-pressed="true" title="Momentum burst: up more than 4% on 1.4× the 21-day average volume, closing in the top 30% of the open-to-high range"><i style="background:#2196F3;height:8px"></i>MB</button>
+          <button data-ind="lbl" aria-pressed="true" title="Show or hide the key-date labels (Low, BO, 52wH, Top)"><i style="background:transparent;border:1px solid var(--accent);height:8px;width:14px;border-radius:2px"></i>Labels</button>
+          <button data-ind="qlb" aria-pressed="true" title="Show or hide the quarterly-result badges"><i style="background:transparent;border:1px solid var(--up);height:8px;width:14px;border-radius:2px"></i>Results</button>
           <button data-ind="nr" aria-pressed="true" title="NR7 + inside bar: the narrowest true range of the last 7 bars, inside the previous bar"><i style="background:#E040FB;height:8px"></i>NR7</button>
         </div></div>
         <div class="indgrp"><span class="indlab">Index</span>
@@ -369,6 +377,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
           <button data-sort="ret" aria-pressed="true">Return</button><button data-sort="score" aria-pressed="false">Score</button><button data-sort="low" aria-pressed="false">Low</button>
         </div>
         <div class="plist" id="plist" role="list"></div>
+        <button class="wl-foot" id="wl-rv" type="button" hidden></button>
         <button class="wl-foot" id="wl-rm" type="button" hidden></button>
       </aside>
       <div class="ws-chart">
@@ -482,6 +491,7 @@ const REG=(()=>{const c=IDX.map(x=>x[4]),e10=ema(c,10),e20=ema(c,20);
 function regAt(d){let k=IDXI.get(d);if(k==null){k=-1;for(let j=0;j<IDX.length&&IDX[j][0]<=d;j++)k=j}return k<0?null:{s:REG.st[k],since:REG.since[k]}}
 const EX_REASONS=['Illiquid / hard to replicate','Takeover or corporate event','Price-only move (no earnings support)','Operator-style move','Bad data or wrong symbol','Other'];
 let SHOWRM=false;   // watchlist: show removed stocks (struck through) for undo
+const REV={};let HIDEREV=false,revDb=null;   // stocks flagged as reviewed
 const exKey=s=>s.replace(/[^A-Za-z0-9_\-~:@]/g,c=>'+'+c.charCodeAt(0).toString(16));   // GVT&D -> GVT+26D
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let exDb=null,exMode='local';
@@ -552,11 +562,13 @@ const READ={"CUPID":"Biggest winner, but the textbook signals were weak at entry
 /* picker */
 let sortKey='ret',cur=null;
 function list(){
- const rows=[...GAall()].filter(r=>SHOWRM||!EX[r.stock]||r.stock===cur).sort((a,b)=>(!!EX[a.stock]-!!EX[b.stock])||(sortKey==='ret'?b.calc_return-a.calc_return:sortKey==='score'?(b.score-a.score||b.calc_return-a.calc_return):a.low_date.localeCompare(b.low_date)));
- $('#plist').innerHTML=rows.map(r=>`<button class="pitem${EX[r.stock]?' ex':''}" role="listitem" data-s="${r.stock}" aria-current="${r.stock===cur}" title="${EX[r.stock]?'Removed from the study':''}"><span>${r.stock}${GROUP==='all'&&r.tier===2?'<small class="t2">T2</small>':''}${EX[r.stock]?'<small class="t2">✕</small>':''}</span><span class="r">${sortKey==='score'?r.score+'/9':sortKey==='low'?fmtD(r.low_date):fmtPct(r.calc_return)}</span></button>`).join('');
+ const rows=[...GAall()].filter(r=>(SHOWRM||!EX[r.stock]||r.stock===cur)&&(!HIDEREV||!REV[r.stock]||r.stock===cur)).sort((a,b)=>(!!EX[a.stock]-!!EX[b.stock])||(sortKey==='ret'?b.calc_return-a.calc_return:sortKey==='score'?(b.score-a.score||b.calc_return-a.calc_return):a.low_date.localeCompare(b.low_date)));
+ $('#plist').innerHTML=rows.map(r=>`<button class="pitem${EX[r.stock]?' ex':''}${REV[r.stock]?' rv':''}" role="listitem" data-s="${r.stock}" aria-current="${r.stock===cur}" title="${EX[r.stock]?'Removed from the study':''}"><span>${r.stock}${GROUP==='all'&&r.tier===2?'<small class="t2">T2</small>':''}${EX[r.stock]?'<small class="t2">✕</small>':''}${REV[r.stock]?'<small class="rvt">✓</small>':''}</span><span class="r">${sortKey==='score'?r.score+'/9':sortKey==='low'?fmtD(r.low_date):fmtPct(r.calc_return)}</span></button>`).join('');
  document.querySelectorAll('.pitem').forEach(b=>b.onclick=()=>select(b.dataset.s));
  const nRm=GAall().filter(r=>EX[r.stock]).length,f=$('#wl-rm');
  f.hidden=!nRm;f.textContent=SHOWRM?`Hide removed (${nRm})`:`Show removed (${nRm})`;f.onclick=()=>{SHOWRM=!SHOWRM;list()};
+ const inG=GAall().filter(r=>!EX[r.stock]),nRv=inG.filter(r=>REV[r.stock]).length,fr=$('#wl-rv');
+ fr.hidden=!nRv;fr.textContent=`Reviewed ${nRv} of ${inG.length} · ${HIDEREV?'show':'hide'} reviewed`;fr.onclick=()=>{HIDEREV=!HIDEREV;list()};
 }
 document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortKey=b.dataset.sort;document.querySelectorAll('[data-sort]').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
 
@@ -846,7 +858,7 @@ class Badges{
    ctx.font='600 10.5px "JetBrains Mono", ui-monospace, monospace';ctx.textBaseline='middle';ctx.textAlign='center';
    const stack={};                                  // badges on the same bar and side stack instead of overlapping
    for(const m of S.markers){
-    if(m.time>lastT||(S.blind&&m.kind==='k'))continue;
+    if(m.time>lastT||(S.blind&&m.kind==='k')||(m.kind==='k'&&!IND.lbl)||(m.kind==='q'&&!IND.qlb))continue;
     const k=idxOf(rows,m.time),x=ts.logicalToCoordinate(k);if(x==null)continue;
     const below=m.position==='belowBar',yb=S.cs.priceToCoordinate(rows[k][below?3:2]);if(yb==null)continue;
     const key=k+(below?'b':'a'),n=stack[key]=(stack[key]||0)+1,h=16,gap=10+(n-1)*(h+4);
@@ -916,7 +928,7 @@ function ema(v,n){const k=2/(n+1),o=[];let e=null,c=0,s=0;
  for(const x of v){if(x==null){o.push(e);continue}
   if(e==null){s+=x;c++;if(c===n)e=s/n;o.push(e)}else{e=x*k+e*(1-k);o.push(e)}}
  return o}
-const IND={e10:true,e20:true,m50:true,m200:true,ie10:true,ie20:true,rg:true,rib:true,mb:true,nr:true,vc:false,vol:true,ixp:true};
+const IND={e10:true,e20:true,m50:true,m200:true,ie10:true,ie20:true,rg:true,rib:true,mb:true,nr:true,vc:false,vol:true,ixp:true,lbl:true,qlb:true};
 try{Object.assign(IND,JSON.parse(localStorage.getItem('winners-ind')||'{}'))}catch(e){}
 function applyInd(){
  if(S.e10){S.e10.applyOptions({visible:IND.e10});S.e20.applyOptions({visible:IND.e20});S.m50.applyOptions({visible:IND.m50});S.m200.applyOptions({visible:IND.m200});S.ie10.applyOptions({visible:IND.ie10&&!S.hideIx});S.ie20.applyOptions({visible:IND.ie20&&!S.hideIx});S.rg.applyOptions({visible:IND.rg});if(S.ixMk&&!IND.rg)S.ixMk.setMarkers([])}
@@ -1033,7 +1045,8 @@ function select(s){
  const LV={rs_new_high:r.rs_hi_date?fmtD(r.rs_hi_date):'',near_high:r.pct_from_hi!=null?fmtPct(r.pct_from_hi):'',bo_volume:r.no_bo?'':r.bo_vol_x+'×',accumulation:r.updown_vol+'',market:LIVE?REGN[LIVE.regime]:''};
  $('#r-checks').innerHTML=(r.tier==='L'&&LIVE?LIVE.checks:CHK).map(([k,l])=>{const v=r.checks[k];if(r.tier==='L')vals[k]=LV[k]||'';const m=v===true?'<span class="m y">✓</span>':v===false?'<span class="m n">✗</span>':'<span class="m na">–</span>';return `<li>${m}<span>${l}</span><span class="val">${vals[k]||''}</span></li>`}).join('');
  $('#r-read').textContent=READ[s]||autoRead(r);
- renderMark();renderRm();
+ renderMark();renderRm();renderRv();
+ if(prev&&prev!==s&&REV[prev]&&HIDEREV)list();
  $('#r-rs').innerHTML=rsStory(s).map(([k,v])=>`<li><span class="k">${k}</span><span>${v}</span></li>`).join('');
  const rows_=C[s],ND=notable(s);
  $('#r-days').innerHTML='<tr><th>Date</th><th>Stock</th><th>SC250</th><th>Excess</th><th>Vol</th><th>Read</th></tr>'+ND.map(d=>{const w=why(rows_,d.i,r);return `<tr class="dayrow" tabindex="0" data-i="${d.i}" title="${w.text.replace(/"/g,'')}"><td>${fmtD(rows_[d.i][0])}</td><td class="${d.s>=0?'pos':'neg'}">${fmtPct(d.s)}</td><td class="${d.m>=0?'pos':'neg'}">${fmtPct(d.m)}</td><td class="${d.ex>=0?'pos':'neg'}">${fmtPct(d.ex)}</td><td>${d.vx?d.vx.toFixed(1)+'×':'—'}</td><td><span class="wtag ${tagc(w.tag)}">${w.tag}</span></td></tr>`}).join('');
@@ -1112,6 +1125,33 @@ Object.assign(EX,exLocalLoad());exStatus();exRefresh();
   if(!snap.metadata.fromCache){clearTimeout(timer);exStatus()}
   const o={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.stock)o[v.stock]=v});exReplace(o);
  },e=>{clearTimeout(timer);exDb=null;exMode='local';exReplace(exLocalLoad());exStatus('Saved marks are unavailable right now, so marks are kept in this browser only.')});
+})();
+/* ---- reviewed flag: shared page data (db collection "reviewed") when available, else this browser ---- */
+function revLocalLoad(){try{return JSON.parse(localStorage.getItem('winners-reviewed')||'{}')}catch(e){return {}}}
+function revLocalSave(){try{localStorage.setItem('winners-reviewed',JSON.stringify(REV))}catch(e){}}
+function renderRv(){
+ const b=$('#rv-btn');if(!b||!cur)return;const on=!!REV[cur];
+ b.classList.toggle('on',on);b.textContent=on?'✓ Reviewed':'✓ Mark reviewed';
+ b.title=on?`Reviewed ${fmtD(String(REV[cur].at).slice(0,10))}. Click to clear.`:'Flag this stock as reviewed and go to the next one';
+}
+async function revSet(s,on){
+ if(on)REV[s]={stock:s,at:new Date().toISOString()};else delete REV[s];
+ list();renderRv();
+ if(revDb){try{const ref=revDb.collection('reviewed').doc(exKey(s));on?await ref.set(REV[s]):await ref.delete()}catch(e){}}
+ else revLocalSave();
+}
+$('#rv-btn').onclick=()=>{
+ if(REV[cur]){revSet(cur,false);return}
+ const o=order(),k=o.indexOf(cur);revSet(cur,true);
+ const nxt=o.slice(k+1).concat(o.slice(0,k)).find(x=>!REV[x]);   // next one still to review
+ if(nxt){select(nxt);document.querySelector('.pitem[aria-current="true"]')?.scrollIntoView({block:'nearest'})}
+};
+Object.assign(REV,revLocalLoad());
+(async()=>{
+ const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+ revDb=db;
+ db.collection('reviewed').onSnapshot(snap=>{for(const k in REV)delete REV[k];snap.docs.forEach(d=>{const v=d.data();if(v&&v.stock)REV[v.stock]=v});list();renderRv()},
+  ()=>{revDb=null;Object.assign(REV,revLocalLoad());list();renderRv()});
 })();
 function order(){return [...document.querySelectorAll('.pitem')].map(b=>b.dataset.s)}
 function step(d){const o=order(),k=o.indexOf(cur);select(o[(k+d+o.length)%o.length]);document.querySelector('.pitem[aria-current="true"]')?.scrollIntoView({block:'nearest'})}

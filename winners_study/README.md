@@ -49,6 +49,10 @@ Each stock's tier comes from its actual low-to-high move in the year, measured o
 
 `inputs/winnerdb_2025_screening.csv` gives the keep or remove decision and the reason for every row of the raw file. 35 were removed: 10 duplicates of names already in the study (SMLISUZU is SMLMAH), 4 that could not be verified (a rights entitlement, a missing symbol, and two whose file details don't match the NSE symbol), and 21 that moved less than 100% in 2025. That raw file's "gain from 52-week low" is measured up to the export date, not over 2025, and some figures include unadjusted splits.
 
+## Reviewing stocks
+
+**✓ Mark reviewed** next to the stock name flags the stock and jumps to the next one not yet reviewed. Reviewed stocks show a ✓ in the list. "Reviewed n of m · hide reviewed" at the bottom of the list tracks progress and hides them. The flag is saved with the published page (collection `reviewed`), or in the browser for the standalone file. **Labels** and **Results** in the Stock group switch off the key-date and quarterly-result badges.
+
 ## Removing stocks from the study
 
 On the report, **✕ Remove** next to the stock name (and in the Setup score panel) takes a stock out of the study, with a reason (default: *Illiquid / hard to replicate*) and an optional note. A removed stock leaves the stock list and every summary right away. "Show removed" at the bottom of the list brings removed stocks back, struck through, so you can undo; they are also listed under "Removed from the study".
