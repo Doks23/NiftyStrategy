@@ -367,7 +367,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
     <div class="readout" id="readout" hidden></div>
     <div class="ws-foot">
       <div class="timeline" id="timeline"></div>
-      <div class="keys"><span><i style="background:var(--ema10)"></i>EMA 10</span><span><i style="background:var(--ema20)"></i>EMA 20</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);opacity:.5"></i>10/20 ribbon</span><span><i style="background:#2196F3"></i>Momentum burst candle</span><span><i style="background:#E040FB"></i>NR7 + inside bar candle</span><span><i style="background:var(--ma50)"></i>50 DMA</span><span><i style="background:var(--ma200)"></i>200 DMA</span><span><i style="background:var(--accent);opacity:.6"></i>Pre-breakout range</span><span><i style="background:transparent;border:1px solid var(--up);height:8px;width:14px;border-radius:2px"></i>~Q badge (dashed) = result date ESTIMATED as the SEBI deadline (quarter end + 45 days, + 60 for March); the actual date is often weeks earlier. Green if net profit YoY ≥ 0, red if negative</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%)"></i>Nifty Smallcap 250 (candles; its EMA 10/20 toggle separately)</span><span><i style="background:linear-gradient(90deg,var(--up) 0 33%,var(--amber) 33% 66%,var(--down) 66% 100%)"></i>Market regime (ribbon under the index): ▲ uptrend = above EMA 10 and 20 · ● mixed · ▼ downtrend = below both; a marker shows each change, confirmed by 2 closes</span></div>
+      <div class="keys"><span><i style="background:var(--ema10)"></i>EMA 10</span><span><i style="background:var(--ema20)"></i>EMA 20</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);opacity:.5"></i>10/20 ribbon</span><span><i style="background:#2196F3"></i>Momentum burst candle</span><span><i style="background:#E040FB"></i>NR7 + inside bar candle</span><span><i style="background:var(--ma50)"></i>50 DMA</span><span><i style="background:var(--ma200)"></i>200 DMA</span><span><i style="background:var(--accent);opacity:.6"></i>Pre-breakout range</span><span><i style="background:transparent;border:1px solid var(--up);height:8px;width:14px;border-radius:2px"></i>Q badge = quarterly result on its NSE board-meeting date, with the stock's move that day (solid). ~Q (dashed) = date estimated where NSE has no record. Green if net profit YoY ≥ 0, red if negative</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%)"></i>Nifty Smallcap 250 (candles; its EMA 10/20 toggle separately)</span><span><i style="background:linear-gradient(90deg,var(--up) 0 33%,var(--amber) 33% 66%,var(--down) 66% 100%)"></i>Market regime (ribbon under the index): ▲ uptrend = above EMA 10 and 20 · ● mixed · ▼ downtrend = below both; a marker shows each change, confirmed by 2 closes</span></div>
     </div>
   </div>
   <div class="info3">
@@ -378,7 +378,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
       <div class="exbox" id="exbox"></div>
     </div>
     <div class="panel"><h3>Read</h3><p class="read" id="r-read"></p></div>
-    <div class="panel"><h3>Quarterly results (YoY)</h3><div class="tbl-wrap"><table id="r-earn"></table></div><p class="note">Result date = quarter end + 45 days (+60 for March), the SEBI deadline. Actual dates are often earlier. “TA” = loss → profit. During replay, quarters not yet reported are faded.</p></div>
+    <div class="panel"><h3>Quarterly results (YoY)</h3><div class="tbl-wrap"><table id="r-earn"></table></div><p class="note">Result = the board-meeting date filed on NSE; “~” marks an estimate (SEBI deadline: quarter end + 45 days, +60 for March) where NSE has no record. Day = the stock's move on the result day or the next session (whichever traded more), with volume vs its 50-day average. “TA” = loss → profit. During replay, quarters not yet reported are faded.</p></div>
   </div>
   <div class="info2">
     <div class="panel"><h3>Relative-strength story</h3><ul class="rsl" id="r-rs"></ul><p class="note">Relative strength = stock price ÷ Nifty Smallcap 250, so it rises whenever the stock beats the index, even on days when both fall. This panel uses that ratio; the chart no longer draws it.</p></div>
@@ -412,6 +412,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
       <li>Up-day volume beats down-day volume over the prior 50 sessions (<span data-st="ud"></span>).</li>
       <li>Typical timing: about <span data-st="days"></span> days after the low, with <span data-st="gain"></span> already gained off the low.</li>
       <li>Check the market first: <span data-st="rgbo"></span></li>
+      <li>Do not wait for results: only <span data-st="boq"></span> broke out within 10 days of a quarterly result.</li>
     </ol></div>
     <div class="panel"><h3>Confirmation: add or enter late</h3><ol>
       <li>It closes above its 52-week high (<span data-st="nh"></span> did), at a median <span data-st="nhvol"></span>× volume.</li>
@@ -421,7 +422,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
     <div class="panel"><h3>Red flags seen in the winners anyway</h3><ol>
       <li>Price ran ahead of earnings: CUPID's results were weak when it broke out, and the profit growth came 2–3 quarters later.</li>
       <li>Moves on corporate events, not earnings: SMLMAH (takeover by Mahindra) and JINDALPHOT (holding company).</li>
-      <li>Falling earnings with rising price, which can look like operator activity: SINDHUTRAD, AAREYDRUGS. Track these, but size them small.</li>
+      <li>Falling earnings with rising price, which can look like operator activity: SINDHUTRAD. Track these, but size them small.</li>
     </ol></div>
   </div>
 </section>
@@ -429,8 +430,8 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
 <section class="caveats">
   <div class="eyebrow">Method and limits</div>
   <ul>
-    <li><b>Move</b> = the largest rise from a 2025 low to a later 2025 high, from Dhan prices. For the original 32 it matches the input file except SMLMAH and SILGO (likely a different price basis). The 50 later additions were screened from a second file: duplicates, non-shares and names that moved under 100% in 2025 were removed (see <code>inputs/winnerdb_2025_screening.csv</code>).</li>
-    <li><b>Tiers</b>: Tier 1 = 2025 move ≥ 200% (33 stocks), Tier 2 = 100–200% (49). The red-flag examples are from Tier 1.</li>
+    <li><b>Move</b> = the largest rise from a 2025 low to a later 2025 high, from Dhan prices. For the original 32 it matches the input file except SMLMAH (likely a different price basis). The 50 later additions were screened from a second file: duplicates, non-shares and names that moved under 100% in 2025 were removed (see <code>inputs/winnerdb_2025_screening.csv</code>).</li>
+    <li><b>Tiers</b>: Tier 1 = 2025 move ≥ 200% (<span class="cnt-t1"></span> stocks), Tier 2 = 100–200% (<span class="cnt-t2"></span>). Stocks removed as not worth studying (illiquid, circuit-bound, no clear zone) are listed under “Removed from the study”. The red-flag examples are from Tier 1.</li>
     <li><b>Breakout</b> = the first close after the low above the prior 50-session high, on ≥1.5× the 50-day average volume. <b>Reclaim</b> = the first close above the prior 250-session high.</li>
     <li><b>RS</b> = stock close ÷ Nifty Smallcap 250 close, scaled to 100. Recent listings (for example QPOWER, ATHERENERG, BHARATSE, KMEW) have short histories, so some long-average checks show as n/a.</li>
     <li>Winners only. There is no comparison group, so a hit rate here does not show how often the setup works.</li>
@@ -485,11 +486,12 @@ function renderSummary(){
  const inWin=g.filter(r=>r.low_date>='__IXLO_FROM__'&&r.low_date<='__IXLO_TO__').length;
  const nhN=g.filter(r=>r.nh_date).length;
  document.querySelectorAll('.g-n').forEach(e=>e.textContent=n);
+ document.querySelectorAll('.cnt-t1').forEach(e=>e.textContent=A.filter(r=>r.tier===1).length);document.querySelectorAll('.cnt-t2').forEach(e=>e.textContent=A.filter(r=>r.tier===2).length);
  $('#thesis').innerHTML=`${n} stocks gained ${Math.round(Math.min(...rets))}–${Math.round(Math.max(...rets))}% from their 2025 low to their 2025 high. <b>${inWin===n?'All '+n:inWin+' of '+n} made their 2025 low between January and April, during the smallcap crash.</b> Before the big move, they beat the index off the low, broke above their 50-day high on heavy volume, and then reclaimed their 52-week high. That last step is the safest entry, and the median stock still had <b>${fmtPct(M(r=>r.nh_to_high))}</b> left after it.`;
  const stages=[
   ['01','Washout',fmtPct(-M(r=>r.drawdown_into_low)),`Median fall from the 52-week high into the 2025 low. ${inWin} of ${n} bottomed between Jan and Apr 2025, alongside the index.`],
   ['02','Relative-strength thrust','+'+Math.round(M(r=>r.rs_gain_low_to_bo))+' pts',`Median lead over the Smallcap 250 from the low to the breakout. ${g.filter(r=>r.rs_gain_low_to_bo>0).length} of ${n} were ahead. ${cnt('higher_low',g)} of ${has('higher_low',g)} held a higher low when the index retested on 7-Apr.`],
-  ['03','Breakout above 50-day high',Math.round(M(r=>r.days_low_to_bo))+' days',`Median time after the low. ${cnt('bo_volume',g)} of ${n} broke out on ≥2× volume. Already ${fmtPct(M(r=>r.gained_before_bo))} off the low, with ${fmtPct(M(r=>r.bo_to_high))} still to come. ${regMix(g,'bo_date')}`],
+  ['03','Breakout above 50-day high',Math.round(M(r=>r.days_low_to_bo))+' days',`Median time after the low. ${cnt('bo_volume',g)} of ${n} broke out on ≥2× volume. Already ${fmtPct(M(r=>r.gained_before_bo))} off the low, with ${fmtPct(M(r=>r.bo_to_high))} still to come. ${regMix(g,'bo_date')} ${g.filter(r=>r.bo_after_result).length} of ${n} broke out within 10 days of a quarterly result, so most breakouts came between results.`],
   ['04','Reclaim 52-week high',fmtPct(M(r=>r.nh_to_high)),`Median gain still left after the reclaim. ${nhN} of ${n} reclaimed, at a median ${(+M(r=>r.nh_vol_x)).toFixed(1)}× volume. The trend and RS were at highs in ${cnt('nh_trend',g)} of them.`],
   ['05','Earnings catch up',g.filter(r=>r.earn_type!=='Weak / none').length+' / '+n,`${g.filter(r=>r.earn_type==='Accelerating').length} had accelerating profits and ${g.filter(r=>r.earn_type==='Turnaround').length} were turnarounds. In several, the strongest quarters were reported after the move had started.`]];
  if(typeof rsCalc==='function'){let b=0,l=0,m=0;const days=(rows,x,y)=>(new Date(rows[y][0])-new Date(rows[x][0]))/864e5;
@@ -505,7 +507,7 @@ function renderSummary(){
  document.querySelectorAll('.arow').forEach(b=>b.onclick=()=>{select(b.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})});
  const ST={dd:fmtPct(-M(r=>r.drawdown_into_low)),hl:`${cnt('higher_low',g)} of ${has('higher_low',g)}`,liqfail:`${g.filter(r=>r.median_turnover_cr<1).length} of ${n}`,
   rs:'+'+Math.round(M(r=>r.rs_gain_low_to_bo)),bo:`${cnt('bo_volume',g)} of ${n}`,ud:`${cnt('accumulation',g)} of ${n}`,days:Math.round(M(r=>r.days_low_to_bo)),
-  gain:fmtPct(M(r=>r.gained_before_bo)),nh:`${nhN} of ${n}`,nhvol:(+M(r=>r.nh_vol_x)).toFixed(1),trend:`${cnt('nh_trend',g)} of ${nhN}`,earn:`${g.filter(r=>r.earn_type!=='Weak / none').length} of ${n}`,rgbo:(c=>`${c.G} of ${n} broke out with the Smallcap 250 in an uptrend, ${c.A} in a mixed market and ${c.R} in a downtrend. A downtrend breakout is an early leader, but it needs more confirmation.`)(regCount(g,'bo_date'))};
+  gain:fmtPct(M(r=>r.gained_before_bo)),nh:`${nhN} of ${n}`,nhvol:(+M(r=>r.nh_vol_x)).toFixed(1),trend:`${cnt('nh_trend',g)} of ${nhN}`,earn:`${g.filter(r=>r.earn_type!=='Weak / none').length} of ${n}`,boq:`${g.filter(r=>r.bo_after_result).length} of ${n}`,rgbo:(c=>`${c.G} of ${n} broke out with the Smallcap 250 in an uptrend, ${c.A} in a mixed market and ${c.R} in a downtrend. A downtrend breakout is an early leader, but it needs more confirmation.`)(regCount(g,'bo_date'))};
  document.querySelectorAll('[data-st]').forEach(e=>e.textContent=ST[e.dataset.st]);
  const lbl={'1':`200%+ · ${A.filter(r=>r.tier===1).length}`,'2':`100–200% · ${A.filter(r=>r.tier===2).length}`,'all':`All · ${A.length}`};
  document.querySelectorAll('[data-group]').forEach(b=>{b.textContent=lbl[b.dataset.group];b.setAttribute('aria-pressed',b.dataset.group===GROUP)});
@@ -543,7 +545,7 @@ function allMarkers(r,rows){
  add(r.bo_date,{position:'belowBar',shape:'arrowUp',color:css('--accent'),text:'▲ BO '+r.bo_vol_x+'×'},'k');
  if(r.nh_date)add(r.nh_date,{position:'belowBar',shape:'circle',color:css('--rs'),text:'● 52wH'},'k');
  add(r.high_date,{position:'aboveBar',shape:'arrowDown',color:css('--down'),text:'▼ Top'},'k');
- r.earnings.forEach(e=>{if(e.rd<rows[0][0]||e.rd>rows[rows.length-1][0])return;const np=e.np_yoy==null?'':e.np_yoy===999?' TA':' '+fmtPct(e.np_yoy);add(e.rd,{position:'aboveBar',shape:'square',color:e.np_yoy==null?css('--muted'):(e.np_yoy>=0?css('--up'):css('--down')),text:'~Q'+np},'q')});
+ r.earnings.forEach(e=>{if(e.rd<rows[0][0]||e.rd>rows[rows.length-1][0])return;const np=e.np_yoy==null?'':e.np_yoy===999?' TA':' '+fmtPct(e.np_yoy);add(e.est?e.rd:(e.react_date||e.rd),{position:'aboveBar',shape:'square',color:e.np_yoy==null?css('--muted'):(e.np_yoy>=0?css('--up'):css('--down')),text:(e.est?'~Q':'Q')+np+(!e.est&&e.react!=null?` · day ${e.react>0?'+':''}${e.react}%`:''),est:!!e.est},'q')});
  return M.sort((a,b)=>a.time.localeCompare(b.time));
 }
 /* ---- market context: index move, excess move, day explanation, RS story ---- */
@@ -825,7 +827,7 @@ class Badges{
     ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,w,h,4):ctx.rect(bx,by,w,h);
     ctx.globalAlpha=0.94;ctx.fillStyle=S.sheet;ctx.fill();   // page-coloured base so candles behind do not show through
     ctx.globalAlpha=0.16;ctx.fillStyle=m.color;ctx.fill();
-    ctx.globalAlpha=0.9;ctx.strokeStyle=m.color;ctx.lineWidth=1;ctx.setLineDash(m.kind==='q'?[3,2]:[]);ctx.beginPath();ctx.roundRect?ctx.roundRect(bx+.5,by+.5,w-1,h-1,4):ctx.rect(bx+.5,by+.5,w-1,h-1);ctx.stroke();
+    ctx.globalAlpha=0.9;ctx.strokeStyle=m.color;ctx.lineWidth=1;ctx.setLineDash(m.kind==='q'&&m.est?[3,2]:[]);ctx.beginPath();ctx.roundRect?ctx.roundRect(bx+.5,by+.5,w-1,h-1,4):ctx.rect(bx+.5,by+.5,w-1,h-1);ctx.stroke();
     ctx.setLineDash([]);ctx.globalAlpha=1;ctx.fillStyle=m.color;ctx.fillText(m.text,x,by+h/2+.5);
     if(n===1){ctx.globalAlpha=0.5;ctx.beginPath();ctx.moveTo(x,tickFrom);ctx.lineTo(x,yh);ctx.stroke();ctx.globalAlpha=1}   // thin tick to the bar
    }
@@ -1003,7 +1005,7 @@ function select(s){
  document.querySelectorAll('.dayrow').forEach(tr=>{const f=()=>focusBar(+tr.dataset.i);tr.onclick=f;tr.onkeydown=e=>{if(e.key==='Enter')f()}});
  const E=r.earnings.filter(e=>e.q.slice(-4)>='__PYEAR__'&&e.q.slice(-4)<='__YEAR__');
  const cell=v=>v==null?'<td>—</td>':v===999?'<td class="pos">TA</td>':`<td class="${v>=0?'pos':'neg'}">${fmtPct(v)}</td>`;
- $('#r-earn').innerHTML='<tr><th>Quarter</th><th>Sales</th><th>Net profit</th><th>Result ~</th></tr>'+E.map(e=>`<tr data-rd="${e.rd}"><td>${e.q}</td>${cell(e.sales_yoy)}${cell(e.np_yoy)}<td class="muted">${fmtD(e.rd)}</td></tr>`).join('');
+ $('#r-earn').innerHTML='<tr><th>Quarter</th><th>Sales</th><th>Net profit</th><th>Result</th><th>Day</th></tr>'+E.map(e=>`<tr data-rd="${e.rd}"><td>${e.q}</td>${cell(e.sales_yoy)}${cell(e.np_yoy)}<td class="muted" title="${e.est?'Estimated (SEBI deadline)':'Board-meeting date from NSE'}">${e.est?'~':''}${fmtD(e.rd)}</td>${e.react==null?'<td>—</td>':`<td class="${e.react>=0?'pos':'neg'}" title="Move on the reaction day, ${e.react_vx}× average volume">${fmtPct(e.react)}${e.react_vx!=null?' · '+e.react_vx+'×':''}</td>`}</tr>`).join('');
  draw();
  if(wasRp)startReplay();
 }

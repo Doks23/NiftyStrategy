@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1440,height:1000}});const p=await ctx.newPage();
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await ctx.route('https://www.tradingview.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'tv stub'}));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+const hrefs=await p.evaluate(()=>['GABRIEL','GVT&D','CUPID'].map(s=>{select(s);const a=document.getElementById('c-name');return [a.textContent,a.getAttribute('href'),a.target]}));
+await p.evaluate(()=>{select('GABRIEL');document.querySelector('.ws').scrollIntoView()});await p.hover('#c-name');await p.waitForTimeout(150);
+await p.screenshot({path:process.argv[3],clip:{x:0,y:0,width:760,height:70}});
+const [pop]=await Promise.all([ctx.waitForEvent('page'),p.click('#c-name')]);await pop.waitForLoadState();
+console.log(JSON.stringify({errs,hrefs,opened:pop.url()}));await b.close()})();

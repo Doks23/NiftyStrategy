@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1440,height:1000}});
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+await p.evaluate(()=>{try{localStorage.removeItem('winners-ind')}catch(e){};select('CUPID');document.querySelector('.ws').scrollIntoView()});
+await p.click('#v-full');await p.waitForTimeout(400);
+const libQ=await p.evaluate(()=>S.mk.markers().filter(m=>/^Q/.test(m.text)).length);
+await p.screenshot({path:process.argv[3],clip:{x:180,y:130,width:1250,height:420}});
+await p.click('#rp-toggle');await p.click('[data-jump="low"]');await p.waitForTimeout(200);
+await p.screenshot({path:process.argv[4],clip:{x:180,y:170,width:1250,height:420}});
+console.log(JSON.stringify({errs,libQ}));await b.close()})();

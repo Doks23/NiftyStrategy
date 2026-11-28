@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1440,height:1000}});
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
+await p.evaluate(()=>{try{localStorage.clear()}catch(e){};document.querySelector('.pitem[data-s="GABRIEL"]').click();document.querySelector('.ws').scrollIntoView()});await p.waitForTimeout(300);
+const chk=await p.evaluate(()=>{const c=C.GABRIEL.map(x=>x[10]);const k=2/11;let e=c.slice(0,10).reduce((a,b)=>a+b)/10;for(let i=10;i<c.length;i++)e=c[i]*k+e*(1-k);return [e.toFixed(2),S.IE10[c.length-1].toFixed(2),S.ie10.data().length]});
+await p.screenshot({path:process.argv[3]});
+await p.click('[data-ind="e20"]');const off=await p.evaluate(()=>[S.ie20.options().visible,S.e20.options().visible,S.ie10.options().visible]);
+await p.click('[data-ind="e20"]');
+await p.click('#rp-toggle');await p.click('[data-jump="bo"]');const rp=await p.evaluate(()=>S.ie10.data().at(-1).time===C[cur][rp.i][0]);
+console.log(JSON.stringify({errs,chk,off,rp}));await b.close()})();

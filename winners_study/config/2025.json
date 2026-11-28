@@ -21,5 +21,9 @@
     "2025-04-30"
   ],
   "tier1_min": 200,
-  "exclusions_csv": "inputs/exclusions_2025.csv"
+  "exclusions_csv": "inputs/exclusions_2025.csv",
+  "live": {
+    "min_turnover_cr": 25,
+    "turnover_days": 30
+  }
 }

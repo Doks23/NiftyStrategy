@@ -5,7 +5,7 @@ from .common import ROOT, read_exclusions
 KEEP = ["stock","industry","calc_return","low_date","high_date","bo_date","nh_date","days_low_to_bo",
         "gained_before_bo","bo_to_high","nh_to_high","nh_gained_from_low","nh_vol_x","bo_vol_x","bo_gap",
         "drawdown_into_low","rs_gain_low_to_bo","held_higher_low","updown_vol","median_turnover_cr",
-        "earn_type","checks","score","tier","base_start","base_hi","base_lo","earnings"]
+        "earn_type","checks","score","tier","bo_after_result","nh_after_result","base_start","base_hi","base_lo","earnings"]
 
 
 def _index(cache):
@@ -23,7 +23,7 @@ def run(cfg):
     notes = json.loads(notes_path.read_text()) if notes_path.exists() else {}
     A = [{k: r.get(k) for k in KEEP} for r in sorted(a, key=lambda r: -r["calc_return"])]
     for r in A:
-        r["earnings"] = [{k: e[k] for k in ("q","rd","sales_yoy","np_yoy")} for e in r["earnings"]]
+        r["earnings"] = [{k: e.get(k) for k in ("q","rd","est","sales_yoy","np_yoy","react","react_vx","react_date")} for e in r["earnings"]]
     missing = [r["stock"] for r in A if r["stock"] not in notes]
     if missing:
         print(f"  no read note for: {', '.join(missing)} (add them to {cfg['notes']})")
