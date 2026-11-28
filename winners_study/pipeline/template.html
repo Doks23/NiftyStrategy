@@ -163,6 +163,8 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
 .exon b{color:var(--down)}.exon .exbtn{align-self:flex-start}
 .pitem.ex{opacity:.55}.pitem.ex span:first-child{text-decoration:line-through}
 .ex-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#live-table td.tdwrap{white-space:normal;text-align:left}
+#live-table th:nth-child(2){text-align:left}
 #ex-table td.tdwrap{white-space:normal;text-align:left;max-width:280px}
 .linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline}
 .ltag{font-family:var(--f-mono);font-size:10.5px;padding:2px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
@@ -1031,7 +1033,7 @@ function select(s){
  if(prev&&prev!==s&&EX[prev]&&!SHOWRM)list();   // a just-removed stock leaves the list once you move on
  MS.a=MS.b=MS.live=null;msHint();
  document.querySelectorAll('.pitem').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));
- {const a=$('#c-name');a.textContent=r.stock;a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent('NSE:'+r.stock.replace(/[&-]/g,'_'));a.title=`Open ${r.stock} on TradingView (new tab)`}$('#c-ret').textContent=fmtPct(r.calc_return)+' in 2025 · Tier '+r.tier;
+ {const a=$('#c-name');a.textContent=r.stock;a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent('NSE:'+r.stock.replace(/ \(live\)$/,'').replace(/[&-]/g,'_'));a.title=`Open ${r.stock} on TradingView (new tab)`}$('#c-ret').textContent=fmtPct(r.calc_return)+' in 2025 · Tier '+r.tier;
  $('#c-ind').textContent=r.industry;
  if(r.tier==='L')$('#c-ret').textContent=`${fmtPct(r.calc_return)} off its 1-year low · Live: ${r.tags.join(', ')}`;
  $('#timeline').innerHTML=(r.tier==='L'?[['1-year low',r.low_date,'−'+Math.round(r.drawdown_into_low)+'% from the prior high'],['Breakout',r.no_bo?null:r.bo_date,r.no_bo?'none in the last 10 sessions':r.bo_vol_x+'× volume'],['New 52w high',r.nh_date,r.nh_date?'':'not in the last 20 sessions'],['As of',r.as_of,fmtPct(r.pct_from_hi)+' vs 52w high']]:[['Low',r.low_date,'−'+Math.round(r.drawdown_into_low)+'% from 52w high'],['Breakout',r.bo_date,fmtPct(r.gained_before_bo)+' off low · '+r.days_low_to_bo+'d'],['52w-high reclaim',r.nh_date,r.nh_date?fmtPct(r.nh_gained_from_low)+' off low':'not reached'],['Top',r.high_date,r.nh_to_high!=null?fmtPct(r.nh_to_high)+' after reclaim':fmtPct(r.bo_to_high)+' after BO']])

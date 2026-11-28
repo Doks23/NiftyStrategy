@@ -169,8 +169,7 @@ def run(cfg):
         r["earn_type"] = "Accelerating" if acc >= 2 else ("Turnaround" if any(e["np_yoy"] == 999 for e in seen) or acc == 1 else "Weak / none")
         r["checks"]["earnings"] = r["earn_type"] != "Weak / none"
         r["score"] = sum(1 for v in r["checks"].values() if v)
-        r["industry"] = (sc.get("about") or "").split(".")[0][:60] if sc.get("about") else "Live candidate"
-        r["industry"] = re.sub(r"^About\s+", "", r["industry"])
+        r["industry"] = sc.get("industry") or "Live candidate"
         r["about"] = (sc.get("about") or "")[:400]
         r["bo_after_result"] = None; r["nh_after_result"] = None
     pool.sort(key=lambda r: (-r["score"], -r["rs_3m"]))

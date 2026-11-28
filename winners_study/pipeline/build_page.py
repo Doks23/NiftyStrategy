@@ -31,13 +31,16 @@ def run(cfg):
     if lj.exists():
         L = json.loads(lj.read_text())
         LK = KEEP + ["tags", "as_of", "no_bo", "pct_from_hi", "rs_hi_date", "rs_3m", "tv30_cr"]
+        lc = json.loads((cache.parent / "live" / "live_charts.json").read_text())
+        study = {r["stock"] for r in A}
         for r in L["stocks"]:
-            A.append({k: r.get(k) for k in LK})
-        c.update(json.loads((cache.parent / "live" / "live_charts.json").read_text()))
+            x = {k: r.get(k) for k in LK}
+            key = r["stock"] + " (live)" if r["stock"] in study else r["stock"]   # e.g. APOLLO is also a 2025 winner
+            x["stock"] = key; A.append(x); c[key] = lc[r["stock"]]
         live_meta = {**L["meta"], "checks": L["meta"]["checks"]}
     for r in A:
         r["earnings"] = [{k: e.get(k) for k in ("q","rd","est","sales_yoy","np_yoy","react","react_vx","react_date")} for e in r["earnings"]]
-    missing = [r["stock"] for r in A if r["stock"] not in notes]
+    missing = [r["stock"] for r in A if r["stock"] not in notes and r.get("tier") != "L"]   # live candidates use the generated read
     if missing:
         print(f"  no read note for: {', '.join(missing)} (add them to {cfg['notes']})")
     j = lambda o: json.dumps(o, separators=(",", ":"))

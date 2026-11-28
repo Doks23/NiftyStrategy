@@ -87,6 +87,20 @@ On the report, **✕ Remove** next to the stock name (and in the Setup score pan
 
 Winners only: there is no comparison group, so the hit rates describe what winners looked like, not how often the setup works.
 
+## Live scan
+
+```bash
+python -m winners_study.run --year 2025 --steps live_fetch,live_scan,build   # needs a Dhan token
+```
+
+`live_fetch` downloads the last ~45 days for every NSE equity, keeps those averaging at least `live.min_turnover_cr` (₹25 cr) of daily turnover over 30 sessions, then downloads ~20 months of history for them. `live_scan` measures each stock at the latest session:
+
+- **Breakout**: close above the prior 50-day high on ≥2× volume, in the last 10 sessions.
+- **New 52w high**: in the last 20 sessions, with close > 50-day > 200-day average.
+- **RS leader**: RS at a 52-week high in the last 10 sessions while price is still ≥5% below its own high.
+
+Stocks above their 50-day average with a stage tag are scored on 9 checks: RS high, RS ahead of price, trend, near the high, breakout volume, accumulation, recent momentum burst, earnings, and market regime. The top `live.max_candidates` (40) get Screener earnings and NSE result dates. The report shows them in a "Live scan" group and table. A study stock that also appears in the scan gets a separate "(live)" entry. This is a watchlist built from the 2025 pattern, not a recommendation.
+
 ## Tests
 
 ```bash
