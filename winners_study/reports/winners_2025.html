@@ -28,7 +28,7 @@
   --good:#2fb391; --bad:#e0695d; --chip:#1f2833; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:40px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px;display:flex;flex-direction:column;gap:20px}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(28px,4.4vw,44px);font-weight:800;line-height:1.05}
 h2{font-size:22px;font-weight:700}
@@ -174,6 +174,19 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
 .ltag.t-N{color:var(--up);border-color:var(--up);background:color-mix(in srgb,var(--up) 10%,var(--sheet))}
 .ltag.t-R{color:var(--rs);border-color:var(--rs);background:color-mix(in srgb,var(--rs) 10%,var(--sheet))}
 .liverow{cursor:pointer}.liverow:hover td,.liverow:focus-visible td{background:var(--chip)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--paper)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--paper);padding-block:8px;border-bottom:1px solid var(--rule)}
+.topline{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(20px,2.6vw,26px);margin-top:2px}
+.tabs{display:inline-flex;gap:4px;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:3px}
+.tabs a{font-family:var(--f-mono);font-size:12.5px;padding:7px 14px;border-radius:6px;color:var(--muted);text-decoration:none}
+.tabs a[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.tabs a:hover{color:var(--ink)}.tabs a[aria-selected="true"]:hover{color:var(--paper)}
+.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tabpane{display:flex;flex-direction:column;gap:24px}
+.study-head{display:flex;flex-direction:column;gap:10px}
+.howto summary{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);cursor:pointer;width:max-content}
+.howto p{margin-top:6px}
 .grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .gseg button{font-family:var(--f-mono);font-size:12px;padding:6px 12px;background:var(--sheet);color:var(--ink);border:0;cursor:pointer}
 .gseg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
@@ -275,46 +288,26 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
 </style>
 
 <div class="wrap">
-<header>
-  <div class="eyebrow">NSE · Yearly winners · 2025 · Pilot study</div>
-  <h1>2025 Winners Playbook</h1>
-  <p class="thesis" id="thesis"></p>
-  <div class="grp" role="group" aria-label="Which stocks the summaries use">
-    <span class="eyebrow">Group</span>
-    <div class="seg gseg"><button data-group="1" aria-pressed="true"></button><button data-group="2" aria-pressed="false"></button><button data-group="all" aria-pressed="false"></button><button data-group="L" aria-pressed="false" hidden></button></div>
-    <span class="note">Every summary, chart list and scan figure below follows this choice. Tier 1 = 2025 move of 200% or more; Tier 2 = 100–200%.</span>
+<header class="top">
+  <div class="topline">
+    <div><div class="eyebrow">NSE · Yearly winners · 2025 · Pilot study</div>
+      <h1>2025 Winners Playbook</h1></div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <a role="tab" href="#charts" data-tab="charts" aria-selected="true">Charts</a>
+      <a role="tab" href="#live" data-tab="live" aria-selected="false" id="tab-live-link" hidden>Live scan</a>
+      <a role="tab" href="#study" data-tab="study" aria-selected="false">Study</a>
+    </nav>
   </div>
-  <div class="facts"><span>Prices: Dhan daily (split-adjusted)</span><span>Benchmark: Nifty Smallcap 250</span><span>Results: Screener.in quarterly</span><span>Window: Jan-2024 → Mar-2026</span></div>
 </header>
 
-<section>
-  <div class="sec-head"><div class="eyebrow">The sequence, in order</div><h2>How a 2025 winner looked before it ran</h2></div>
-  <div class="stages" id="stages"></div>
-</section>
-
-<section class="two">
-  <div class="panel">
-    <div class="sec-head"><div class="eyebrow">Signal hit rate</div><h3>How many of the <span class="g-n"></span> showed each signal</h3></div>
-    <div class="bars" id="bars"></div>
-    <p class="note">These rates show what winners looked like. They are not win rates, because only winners were tested. The classic volume dry-up just before a breakout was rare: in 2025 most bases were V-shaped recoveries, not long, tight consolidations.</p>
+<div class="tabpane" id="pane-charts" role="tabpanel">
+  <div class="grp" role="group" aria-label="Which stocks the list and summaries use">
+    <span class="eyebrow">Group</span>
+    <div class="seg gseg"><button data-group="1" aria-pressed="true"></button><button data-group="2" aria-pressed="false"></button><button data-group="all" aria-pressed="false"></button><button data-group="L" aria-pressed="false" hidden></button></div>
+    <span class="note">The stock list (and the Study tab's summaries) follow this choice. Tier 1 = 2025 move of 200% or more; Tier 2 = 100–200%.</span>
   </div>
-  <div class="panel">
-    <div class="sec-head"><div class="eyebrow">Where the return came from</div><h3>Each move split into three legs (log scale)</h3></div>
-    <div class="legend"><span><i class="s1"></i>Low → breakout</span><span><i class="s2"></i>Breakout → 52-week-high reclaim</span><span><i class="s3"></i>Reclaim → top</span></div>
-    <div class="anat" id="anat"></div>
-    <p class="note">Click a row to open its chart. The green leg is what you could still capture after the most confirmed entry.</p>
-  </div>
-</section>
-
-<section id="live-sec" hidden>
-  <div class="sec-head"><div class="eyebrow">Live scan · today's market</div><h2>Stocks setting up like the 2025 winners</h2>
-    <p class="muted" id="live-meta"></p></div>
-  <div class="panel"><div class="tbl-wrap"><table id="live-table"></table></div>
-    <p class="note">Rules: liquid (average turnover ≥ ₹<span id="live-min"></span> cr over 30 sessions), above the 50-day average, and at least one stage tag. <b>Breakout</b> = close above the prior 50-day high on ≥2× volume in the last 10 sessions. <b>New 52w high</b> = in the last 20 sessions with the trend aligned. <b>RS leader</b> = relative strength at a 52-week high in the last 10 sessions while price is still ≥5% below its own high (in 2025, RS led price in most winners). Score = checks passed of 9. A watchlist from the 2025 pattern, not a recommendation. Click a row to open its chart.</p></div>
-</section>
-
 <section id="bench-sec">
-  <div class="sec-head"><div class="eyebrow">Chart workstation</div><h2>Stock by stock</h2><p class="muted">Opens on the setup window. Press ← → to move the chart one candle at a time (Shift + arrow: 10 candles); the legend and the day explanation follow the candle. <b>Replay</b> hides the future: in replay, ← → step a bar and space plays or pauses. Use [ and ] to move to the previous or next stock. <b>Measure %</b> (or M): click two points on the price pane to read the % move, the price change and the days between them. Each press measures once; click the chart or press Esc to clear the result. Drag the pane dividers to resize.</p></div>
+  <details class="howto"><summary>How to use the chart</summary><p class="muted">Opens on the setup window. Press ← → to move the chart one candle at a time (Shift + arrow: 10 candles); the legend and the day explanation follow the candle. <b>Replay</b> hides the future: in replay, ← → step a bar and space plays or pauses. Use [ and ] to move to the previous or next stock. <b>Measure %</b> (or M): click two points on the price pane to read the % move, the price change and the days between them. Each press measures once; click the chart or press Esc to clear the result. Drag the pane dividers to resize.</p></details>
   <div class="ws">
     <div class="ws-bar">
       <div class="ws-id">
@@ -410,18 +403,39 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
     <div class="panel"><h3>Big days: market or stock?</h3><div class="tbl-wrap"><table id="r-days"></table></div><p class="note">The biggest moves from 4 months before the low through the 52-week-high reclaim, plus days when the stock rose while the index fell 1.5% or more. Excess = stock % − Smallcap 250 %. Click a row to jump the chart to that day.</p></div>
   </div>
 </section>
+</div>
 
-<section id="ex-sec">
-  <div class="sec-head"><div class="eyebrow">Review</div><h2>Removed from the study</h2>
-    <p class="muted">Use <b>✕ Remove</b> next to a stock's name for names that are not worth studying: too illiquid to replicate, a takeover, a price-only or operator-style move, or bad data. Removed stocks leave the stock list and every summary right away (“Show removed” at the bottom of the list brings them back for undo). To drop them from the repo data for good, ask Claude to “remove the marked stocks”.</p>
-    <p class="note" id="ex-status"></p></div>
-  <div class="panel">
-    <div class="tbl-wrap"><table id="ex-table"></table></div>
-    <div class="ex-actions"><button class="exbtn" id="ex-copy" type="button">Copy list</button><span class="note" id="ex-copied" aria-live="polite"></span></div>
-  </div>
-  <p class="note" id="ex-removed"></p>
+<div class="tabpane" id="pane-live" role="tabpanel" hidden>
+<section id="live-sec" hidden>
+  <div class="sec-head"><div class="eyebrow">Live scan · today's market</div><h2>Stocks setting up like the 2025 winners</h2>
+    <p class="muted" id="live-meta"></p></div>
+  <div class="panel"><div class="tbl-wrap"><table id="live-table"></table></div>
+    <p class="note">Rules: liquid (average turnover ≥ ₹<span id="live-min"></span> cr over 30 sessions), above the 50-day average, and at least one stage tag. <b>Breakout</b> = close above the prior 50-day high on ≥2× volume in the last 10 sessions. <b>New 52w high</b> = in the last 20 sessions with the trend aligned. <b>RS leader</b> = relative strength at a 52-week high in the last 10 sessions while price is still ≥5% below its own high (in 2025, RS led price in most winners). Score = checks passed of 9. A watchlist from the 2025 pattern, not a recommendation. Click a row to open its chart.</p></div>
 </section>
+</div>
 
+<div class="tabpane" id="pane-study" role="tabpanel" hidden>
+<section class="study-head">
+  <p class="thesis" id="thesis"></p>
+  <div class="facts"><span>Prices: Dhan daily (split-adjusted)</span><span>Benchmark: Nifty Smallcap 250</span><span>Results: Screener.in quarterly</span><span>Window: Jan-2024 → Mar-2026</span></div>
+</section>
+<section>
+  <div class="sec-head"><div class="eyebrow">The sequence, in order</div><h2>How a 2025 winner looked before it ran</h2></div>
+  <div class="stages" id="stages"></div>
+</section>
+<section class="two">
+  <div class="panel">
+    <div class="sec-head"><div class="eyebrow">Signal hit rate</div><h3>How many of the <span class="g-n"></span> showed each signal</h3></div>
+    <div class="bars" id="bars"></div>
+    <p class="note">These rates show what winners looked like. They are not win rates, because only winners were tested. The classic volume dry-up just before a breakout was rare: in 2025 most bases were V-shaped recoveries, not long, tight consolidations.</p>
+  </div>
+  <div class="panel">
+    <div class="sec-head"><div class="eyebrow">Where the return came from</div><h3>Each move split into three legs (log scale)</h3></div>
+    <div class="legend"><span><i class="s1"></i>Low → breakout</span><span><i class="s2"></i>Breakout → 52-week-high reclaim</span><span><i class="s3"></i>Reclaim → top</span></div>
+    <div class="anat" id="anat"></div>
+    <p class="note">Click a row to open its chart. The green leg is what you could still capture after the most confirmed entry.</p>
+  </div>
+</section>
 <section>
   <div class="sec-head"><div class="eyebrow">Turn it into a scan</div><h2>Draft screening rules from the 2025 pattern</h2></div>
   <div class="rules">
@@ -451,7 +465,16 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
     </ol></div>
   </div>
 </section>
-
+<section id="ex-sec">
+  <div class="sec-head"><div class="eyebrow">Review</div><h2>Removed from the study</h2>
+    <p class="muted">Use <b>✕ Remove</b> next to a stock's name for names that are not worth studying: too illiquid to replicate, a takeover, a price-only or operator-style move, or bad data. Removed stocks leave the stock list and every summary right away (“Show removed” at the bottom of the list brings them back for undo). To drop them from the repo data for good, ask Claude to “remove the marked stocks”.</p>
+    <p class="note" id="ex-status"></p></div>
+  <div class="panel">
+    <div class="tbl-wrap"><table id="ex-table"></table></div>
+    <div class="ex-actions"><button class="exbtn" id="ex-copy" type="button">Copy list</button><span class="note" id="ex-copied" aria-live="polite"></span></div>
+  </div>
+  <p class="note" id="ex-removed"></p>
+</section>
 <section class="caveats">
   <div class="eyebrow">Method and limits</div>
   <ul>
@@ -463,6 +486,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);padding:1
     <li>Earnings come from Screener's quarterly table (consolidated where available). Result dates are estimated.</li>
   </ul>
 </section>
+</div>
 </div>
 
 <script>
@@ -531,7 +555,7 @@ function renderSummary(){
   const tot=ln(1+r.calc_return/100),a1=ln(1+r.gained_before_bo/100),a3=r.nh_to_high!=null?ln(1+r.nh_to_high/100):0,a2=Math.max(0,tot-a1-a3);
   const w=v=>(v/maxL*100).toFixed(2)+'%';
   return `<button class="arow" data-s="${r.stock}" aria-label="Open ${r.stock}"><span class="mono">${r.stock}</span><span class="seg"><span class="s1" style="width:${w(a1)}"></span><span class="s2" style="width:${w(a2)}"></span><span class="s3" style="width:${w(a3)}"></span></span><span class="mono" style="text-align:right">${fmtPct(r.calc_return)}</span></button>`}).join('');
- document.querySelectorAll('.arow').forEach(b=>b.onclick=()=>{select(b.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})});
+ document.querySelectorAll('.arow').forEach(b=>b.onclick=()=>{showTab('charts');select(b.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})});
  const ST={dd:fmtPct(-M(r=>r.drawdown_into_low)),hl:`${cnt('higher_low',g)} of ${has('higher_low',g)}`,liqfail:`${g.filter(r=>r.median_turnover_cr<1).length} of ${n}`,
   rs:'+'+Math.round(M(r=>r.rs_gain_low_to_bo)),bo:`${cnt('bo_volume',g)} of ${n}`,ud:`${cnt('accumulation',g)} of ${n}`,days:Math.round(M(r=>r.days_low_to_bo)),
   gain:fmtPct(M(r=>r.gained_before_bo)),nh:`${nhN} of ${n}`,nhvol:(+M(r=>r.nh_vol_x)).toFixed(1),trend:`${cnt('nh_trend',g)} of ${nhN}`,earn:`${g.filter(r=>r.earn_type!=='Weak / none').length} of ${n}`,boq:`${g.filter(r=>r.bo_after_result).length} of ${n}`,rgbo:(c=>`${c.G} of ${n} broke out with the Smallcap 250 in an uptrend, ${c.A} in a mixed market and ${c.R} in a downtrend. A downtrend breakout is an early leader, but it needs more confirmation.`)(regCount(g,'bo_date'))};
@@ -541,7 +565,7 @@ function renderSummary(){
  document.querySelectorAll('[data-group]').forEach(b=>{b.textContent=lbl[b.dataset.group];b.setAttribute('aria-pressed',b.dataset.group===GROUP)});
 }
 function renderLive(){
- const sec=$('#live-sec');if(!LIVE){sec.hidden=true;return}sec.hidden=false;
+ const sec=$('#live-sec');$('#tab-live-link').hidden=!LIVE;if(!LIVE){sec.hidden=true;return}sec.hidden=false;
  const L=A.filter(r=>r.tier==='L'&&!EX[r.stock]);
  $('#live-min').textContent=LIVE.min_turnover_cr;
  $('#live-meta').innerHTML=`As of <b>${fmtD(LIVE.as_of)}</b>. Market regime now: <b style="color:var(${REGV[LIVE.regime]})">${REGN[LIVE.regime]}</b> since ${fmtD(LIVE.regime_since)}. Scanned ${LIVE.universe.toLocaleString('en-IN')} NSE equities: ${LIVE.liquid} liquid, ${LIVE.tagged} with a stage tag; the top ${L.length} by score are listed.`;
@@ -549,7 +573,7 @@ function renderLive(){
  $('#live-table').innerHTML='<tr><th>Stock</th><th>Stage</th><th>Score</th><th>From 52w high</th><th>RS 52w high</th><th>Turnover</th><th>Earnings</th><th>Latest result</th></tr>'+L.map(r=>{
   const q=[...(r.earnings||[])].filter(e=>e.rd<=r.as_of).pop();
   return `<tr class="liverow" tabindex="0" data-s="${esc(r.stock)}"><td><button class="linkbtn">${esc(r.stock)}</button></td><td class="tdwrap">${r.tags.map(tag).join(' ')}</td><td>${r.score}/9</td><td class="${r.pct_from_hi>=-5?'pos':''}">${fmtPct(r.pct_from_hi)}</td><td>${r.rs_hi_date?fmtD(r.rs_hi_date):'—'}</td><td>₹${Math.round(r.median_turnover_cr)} cr</td><td>${r.earn_type}</td><td>${q?`${q.est?'~':''}${q.q}: ${q.np_yoy==null?'—':q.np_yoy===999?'TA':fmtPct(q.np_yoy)}${q.react!=null?` · day ${fmtPct(q.react)}`:''}`:'—'}</td></tr>`}).join('');
- document.querySelectorAll('.liverow').forEach(tr=>{const go=()=>{setGroup('L');select(tr.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+ document.querySelectorAll('.liverow').forEach(tr=>{const go=()=>{showTab('charts');setGroup('L');select(tr.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
 }
 function setGroup(gp){
  GROUP=gp;try{localStorage.setItem('winners-group',gp)}catch(e){}
@@ -1062,6 +1086,19 @@ function select(s){
 renderSummary();list();select([...GA()].sort((a,b)=>b.calc_return-a.calc_return)[0].stock);
 renderSummary();   // re-run now that the RS helpers exist
 renderLive();
+/* ---- tabs: Charts (default) / Live scan / Study; the address bar keeps the tab (#charts, #live, #study) ---- */
+function showTab(name){
+ if(name==='live'&&!LIVE)name='charts';
+ if(!['charts','live','study'].includes(name))name='charts';
+ document.querySelectorAll('.tabpane').forEach(p=>p.hidden=p.id!=='pane-'+name);
+ document.querySelectorAll('[data-tab]').forEach(a=>a.setAttribute('aria-selected',a.dataset.tab===name));
+ if(location.hash.slice(1)!==name)history.replaceState(null,'','#'+name);
+ window.scrollTo(0,0);
+ if(name==='charts'&&chart)requestAnimationFrame(()=>{try{chart.timeScale().applyOptions({})}catch(e){}});
+}
+document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{e.preventDefault();showTab(a.dataset.tab)});
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1)||'charts');
 
 /* ---- not-a-winner marks: shared page data (db) when available, else this browser ---- */
 function exLocalLoad(){try{return JSON.parse(localStorage.getItem('winners-excluded')||'{}')}catch(e){return {}}}
@@ -1108,7 +1145,7 @@ function renderExList(){
    return `<tr><td><button class="linkbtn" data-open="${esc(m.stock)}">${esc(m.stock)}</button></td><td>${r.tier||'—'}</td><td>${fmtPct(r.calc_return)}</td><td class="tdwrap">${esc(m.reason)}</td><td class="tdwrap">${esc(m.note)||'—'}</td><td class="muted">${fmtD(String(m.at).slice(0,10))}</td><td><button class="exbtn" data-undo="${esc(m.stock)}">Undo</button></td></tr>`}).join('')
   :'<tr><td class="muted tdwrap">Nothing removed yet. Use “✕ Remove” next to a stock name at the top of the chart.</td></tr>';
  document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>exUnmark(b.dataset.undo));
- document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{select(b.dataset.open);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})});
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{showTab('charts');select(b.dataset.open);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})});
  $('#ex-copy').hidden=!L.length;
  $('#ex-removed').textContent=REMOVED.length?`Already removed from the study for good (${REMOVED.length}): ${REMOVED.map(x=>x.stock+(x.reason?' ('+x.reason+')':'')).join(', ')}.`:'';
 }
