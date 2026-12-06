@@ -6,13 +6,13 @@ p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(1800);
 const has=await p.evaluate(()=>!!LIVE);
 if(!has){console.log(JSON.stringify({errs,skipped:true}));await b.close();return}
-await p.evaluate(()=>document.getElementById('live-sec').scrollIntoView());await p.waitForTimeout(200);
+await p.click('[data-tab="live"]');await p.waitForTimeout(200);await p.evaluate(()=>document.getElementById('live-sec').scrollIntoView());await p.waitForTimeout(200);
 await p.screenshot({path:process.argv[3],clip:{x:0,y:0,width:1440,height:900}});
 const thesisBefore=await p.$eval('#thesis',e=>e.textContent.slice(0,40));
 const rows=await p.$$eval('.liverow',r=>r.length);
 const first=await p.$eval('.liverow',r=>r.dataset.s);
 await p.click('.liverow');await p.waitForTimeout(500);
-const st=await p.evaluate(()=>({grp:GROUP,cur,list:document.querySelectorAll('.pitem').length,ret:document.getElementById('c-ret').textContent,
+const st=await p.evaluate(()=>({tab:location.hash,grp:GROUP,cur,list:document.querySelectorAll('.pitem').length,ret:document.getElementById('c-ret').textContent,
   tl:document.getElementById('timeline').innerText.split('\n')[0],checks:document.querySelectorAll('#r-checks li').length,read:document.getElementById('r-read').textContent.slice(0,40),
   thesis:document.getElementById('thesis').textContent.slice(0,40)}));
 await p.evaluate(()=>document.querySelector('.ws').scrollIntoView());await p.waitForTimeout(200);
