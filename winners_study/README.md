@@ -20,6 +20,7 @@ export DHAN_ACCESS_TOKEN=...      # Dhan tokens are valid for 24h
 
 python -m winners_study.run --year 2025                          # fetch + analyse + build
 python -m winners_study.run --year 2025 --steps analyze,build    # rebuild from cache only
+python -m winners_study.pipeline.rebuild_page --year 2025        # page-only change, no cache needed (re-uses the data embedded in the report)
 python -m winners_study.run --year 2025 --refresh                # re-download everything
 ```
 
@@ -80,6 +81,7 @@ On the report, **✕ Remove** next to the stock name (and in the Setup score pan
 - **Excess**: the stock's daily % change minus the benchmark's daily % change.
 - **Momentum burst** (blue candle, from the VCP-Tightness TradingView script): the close is more than 4% above the previous close, volume is above 1.4× its 21-day average, and the close is in the top 30% of the open-to-high range.
 - **NR7 + inside bar** (fuchsia candle): the true range is the narrowest of the last 7 bars, and the bar sits inside the previous bar.
+- **PP VOL (pocket pivot)** (triangle under the bar, toggle `PP`): a green candle (close > open and close > previous close) whose volume is at least every down-day volume of the prior 10 sessions, as in the VCP-Tightness Pine script. The entry is that day's close; the triangle is green if the close 10 sessions later is higher and red if lower. It is grey while fewer than 10 sessions have passed, and replay never looks past the cursor. Hover shows the % move. The details panel shows the stock's PP count (green/red), whether the breakout day was a PP, and the last PP in the 10 sessions before it. The Study tab shows the same stats across the group.
 - **Volume candles** (toolbar button): each candle's width shows its volume against the 50-day average, inside its own time slot so candles never overlap. A very quiet day is a thin line; 2.5× the average or more fills the slot. The volume and index panes are hidden, and the Smallcap 250 regime stays as a strip at the foot of the chart.
 - **10/20 ribbon**: shading between EMA 10 and EMA 20, green when EMA 10 is above, red when below.
 - **Market regime** (on the Smallcap 250): uptrend when the close is above both EMA 10 and EMA 20, downtrend when below both, mixed otherwise. A new regime needs 2 consecutive closes; the change is marked on the confirming close (▲ uptrend, ● mixed, ▼ downtrend), and a thin ribbon under the index shows the current regime. It is computed once from the full index history, so every stock shows the same market signals.
@@ -108,4 +110,4 @@ python -m winners_study.tests.run_ui --year 2025          # 21 browser checks (n
 python -m winners_study.tests.run_ui --only print_pdf,groups
 ```
 
-Each script in `tests/ui/` drives the built report in headless Chromium. `ref_regime.py` and `ref_signals.py` recompute the market regime and the momentum-burst/NR7 dates in Python to cross-check the page.
+Each script in `tests/ui/` drives the built report in headless Chromium. `ref_regime.py`, `ref_signals.py` and `ref_pp.py` recompute the market regime, the momentum-burst/NR7 dates and the PP VOL dates/outcomes in Python to cross-check the page. Without `cache/`, the runner takes the index and chart data from the page itself.

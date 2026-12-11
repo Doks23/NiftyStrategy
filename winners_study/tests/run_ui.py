@@ -5,7 +5,7 @@
 Needs node + Playwright with Chromium. Builds a preview of the report, generates the
 Python reference data, runs every script in tests/ui and prints PASS/FAIL per check.
 """
-import argparse, json, subprocess, sys, tempfile
+import argparse, json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -36,6 +36,7 @@ CHECKS = {
     "tinted_labels":      (["a.png", "b.png"], lambda d: d["blind"] is True),
     "reviewed_flag":      (["a.png"], lambda d: d["a"]["cur"] != d["first"] and d["a"]["foot"].startswith("Reviewed 1 of") and not d["hid"]["firstListed"] and d["kept"]["rev"] and d["cleared"]),
     "live_scan":          (["a.png", "b.png"], lambda d: d.get("skipped") or (d["rows"] > 0 and d["st"]["tab"] == "#charts" and d["st"]["grp"] == "L" and d["st"]["cur"] == d["first"] and d["st"]["checks"] == 9 and "Live" in d["st"]["ret"] and "stocks gained" in d["st"]["thesis"])),
+    "pp_vol":             (["a.png", "@pp"], lambda d: all(v[1] for v in d["cmp"].values()) and d["st"]["pp"] > 0 and "green" in d["st"]["chip"] and "pocket pivot" in d["st"]["study"] and "BO day" in d["st"]["bo"] and d["leg"] and d["pend"] and d["off"] == {"leg": False, "kept": False}),
     "label_toggles":      (["a.png"], lambda d: d["changed"] and d["st"]["range"] == 0 and d["st"]["pressed"] == ["false", "false"] and d["kept"] == {"lbl": False, "qlb": False}),
 }
 
@@ -48,9 +49,18 @@ def main():
     frag = (cache / "page_fragment.html").read_text()
     page = tmp / "preview.html"
     page.write_text('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + frag + "</body></html>")
-    refs = {"@regime": tmp / "regime.json", "@signals": tmp / "signals.json"}
-    refs["@regime"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_regime.py"), str(cache / "dhan" / "INDEX.csv")] + ([str(cache.parent / "live" / "INDEX.csv")] if (cache.parent / "live" / "INDEX.csv").exists() else []), text=True))
-    refs["@signals"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_signals.py"), str(cache / "charts.json"), "GABRIEL", "CUPID", "GRSE"], text=True))
+    refs = {"@regime": tmp / "regime.json", "@signals": tmp / "signals.json", "@pp": tmp / "pp.json"}
+    ix_csvs = [str(f) for f in (cache / "dhan" / "INDEX.csv", cache.parent / "live" / "INDEX.csv") if f.exists()]
+    charts = cache / "charts.json"
+    if not ix_csvs or not charts.exists():   # no download cache (fresh machine): use the data embedded in the page
+        def block(n): return json.loads(re.search(r"\nconst " + n + r"=(.*?);(?:[ \t]*//[^\n]*)?\n", frag).group(1))
+        if not ix_csvs:
+            f = tmp / "INDEX.csv"; f.write_text("date,open,high,low,close\n" + "".join(",".join(map(str, r[:5])) + "\n" for r in block("IDX"))); ix_csvs = [str(f)]
+        if not charts.exists():
+            charts = tmp / "charts.json"; charts.write_text(json.dumps(block("C")))
+    refs["@regime"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_regime.py"), *ix_csvs], text=True))
+    refs["@signals"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_signals.py"), str(charts), "GABRIEL", "CUPID", "GRSE"], text=True))
+    refs["@pp"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_pp.py"), str(charts), "GABRIEL", "CUPID", "GRSE"], text=True))
     only = set(filter(None, a.only.split(",")))
     failed = 0
     for name, (extra, ok) in CHECKS.items():

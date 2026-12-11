@@ -333,6 +333,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <button data-ind="lbl" aria-pressed="true" title="Show or hide the key-date labels (Low, BO, 52wH, Top) and the pre-breakout range lines"><i style="background:transparent;border:1px solid var(--accent);height:8px;width:14px;border-radius:2px"></i>Labels</button>
           <button data-ind="qlb" aria-pressed="true" title="Show or hide the quarterly-result badges"><i style="background:transparent;border:1px solid var(--up);height:8px;width:14px;border-radius:2px"></i>Results</button>
           <button data-ind="nr" aria-pressed="true" title="NR7 + inside bar: the narrowest true range of the last 7 bars, inside the previous bar"><i style="background:#E040FB;height:8px"></i>NR7</button>
+          <button data-ind="pp" aria-pressed="true" title="Pocket pivot (PP VOL): green candle (close above open and above the previous close) on volume at least as high as every down-day volume of the prior 10 sessions. Triangle under the bar = entry at that close; green if the close 10 sessions later is higher, red if lower, grey while fewer than 10 sessions have passed"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>PP</button>
         </div></div>
         <div class="indgrp"><span class="indlab">Index</span>
         <div class="seg ind" role="group" aria-label="Lines on the Smallcap 250 chart">
@@ -450,6 +451,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <li>Typical timing: about <span data-st="days"></span> days after the low, with <span data-st="gain"></span> already gained off the low.</li>
       <li>Check the market first: <span data-st="rgbo"></span></li>
       <li>Do not wait for results: only <span data-st="boq"></span> broke out within 10 days of a quarterly result.</li>
+      <li>PP VOL entry: <span data-st="ppbo"></span></li>
     </ol></div>
     <div class="panel"><h3>Confirmation: add or enter late</h3><ol>
       <li>It closes above its 52-week high (<span data-st="nh"></span> did), at a median <span data-st="nhvol"></span>× volume.</li>
@@ -556,7 +558,8 @@ function renderSummary(){
  document.querySelectorAll('.arow').forEach(b=>b.onclick=()=>{showTab('charts');select(b.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})});
  const ST={dd:fmtPct(-M(r=>r.drawdown_into_low)),hl:`${cnt('higher_low',g)} of ${has('higher_low',g)}`,liqfail:`${g.filter(r=>r.median_turnover_cr<1).length} of ${n}`,
   rs:'+'+Math.round(M(r=>r.rs_gain_low_to_bo)),bo:`${cnt('bo_volume',g)} of ${n}`,ud:`${cnt('accumulation',g)} of ${n}`,days:Math.round(M(r=>r.days_low_to_bo)),
-  gain:fmtPct(M(r=>r.gained_before_bo)),nh:`${nhN} of ${n}`,nhvol:(+M(r=>r.nh_vol_x)).toFixed(1),trend:`${cnt('nh_trend',g)} of ${nhN}`,earn:`${g.filter(r=>r.earn_type!=='Weak / none').length} of ${n}`,boq:`${g.filter(r=>r.bo_after_result).length} of ${n}`,rgbo:(c=>`${c.G} of ${n} broke out with the Smallcap 250 in an uptrend, ${c.A} in a mixed market and ${c.R} in a downtrend. A downtrend breakout is an early leader, but it needs more confirmation.`)(regCount(g,'bo_date'))};
+  gain:fmtPct(M(r=>r.gained_before_bo)),nh:`${nhN} of ${n}`,nhvol:(+M(r=>r.nh_vol_x)).toFixed(1),trend:`${cnt('nh_trend',g)} of ${nhN}`,earn:`${g.filter(r=>r.earn_type!=='Weak / none').length} of ${n}`,boq:`${g.filter(r=>r.bo_after_result).length} of ${n}`,ppbo:(()=>{const q=g.filter(r=>C[r.stock]).map(r=>ppSummary(C[r.stock],r)),w=q.filter(x=>x.pre),gr=w.filter(x=>x.pre.r!=null&&x.pre.r>0).length,ob=q.filter(x=>x.onBo),og=ob.filter(x=>x.onBo.r!=null&&x.onBo.r>0).length,G=q.reduce((a,x)=>a+x.g,0),B=q.reduce((a,x)=>a+x.b,0);
+   return `the breakout day was itself a pocket pivot in ${ob.length} of ${n} (${og} green ${PPN} sessions later), and ${w.length} of ${n} gave an earlier PP within the ${PPN} sessions before it (${gr} green). Across every PP on these charts, ${G} were green and ${B} red (${G+B?Math.round(G/(G+B)*100):0}% green).`})(),rgbo:(c=>`${c.G} of ${n} broke out with the Smallcap 250 in an uptrend, ${c.A} in a mixed market and ${c.R} in a downtrend. A downtrend breakout is an early leader, but it needs more confirmation.`)(regCount(g,'bo_date'))};
  document.querySelectorAll('[data-st]').forEach(e=>e.textContent=ST[e.dataset.st]);
  const lbl={'1':`200%+ · ${A.filter(r=>r.tier===1).length}`,'2':`100–200% · ${A.filter(r=>r.tier===2).length}`,'all':`All · ${A.filter(r=>r.tier!=='L').length}`,'L':`Live scan · ${A.filter(r=>r.tier==='L').length}`};
  const lb=document.querySelector('[data-group="L"]');if(lb)lb.hidden=!LIVE;
@@ -692,6 +695,7 @@ function legend(i){
   `<span><span class="lb">O</span> <b style="color:${col}">${f(x[1])}</b></span><span><span class="lb">H</span> <b style="color:${col}">${f(x[2])}</b></span><span><span class="lb">L</span> <b style="color:${col}">${f(x[3])}</b></span><span><span class="lb">C</span> <b style="color:${col}">${f(x[4])}</b> <span style="color:${col}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></span>`+
   `<span><span class="lb">Vol</span> <b>${fmtV(x[5])}</b>${x[8]?` <span class="lb">(${(x[5]/x[8]).toFixed(1)}× avg)</span>`:''}</span>`+
   (S.SIG&&IND.mb&&S.SIG.mb[i]?`<span style="color:#2196F3;font-weight:600">Momentum burst</span>`:S.SIG&&IND.nr&&S.SIG.nr[i]?`<span style="color:#E040FB;font-weight:600">NR7 + inside bar</span>`:'')+
+  (S.PP&&IND.pp&&S.PP.pp[i]?(o=>`<span style="font-weight:600;color:${o?(o.win?'var(--good)':'var(--bad)'):'var(--muted)'}">PP VOL · entry ${f(x[4])} → ${o?`${fmtPct(o.r)} after ${PPN} sessions (${o.win?'GREEN':'RED'})`:`pending (${PPN} sessions not yet passed)`}</span>`)(ppOut(i,S.lastI??rows.length-1)):'')+
   (IND.e10&&S.E10?`<span style="color:var(--ema10)">EMA10 ${f(S.E10[i])}</span>`:'')+(IND.e20&&S.E20?`<span style="color:var(--ema20)">EMA20 ${f(S.E20[i])}</span>`:'')+
   (IND.m50?`<span style="color:var(--ma50)">50 ${f(x[6])}</span>`:'')+(IND.m200?`<span style="color:var(--ma200)">200 ${f(x[7])}</span>`:'')+
   (x[IXCH]!=null?`<span><span class="lb">SC250</span> <b style="color:${x[IXCH]>=0?'var(--good)':'var(--bad)'}">${fmtPct(x[IXCH])}</b></span><span><span class="lb">Excess</span> <b>${fmtPct(ch-x[IXCH])}</b></span>`:'')+
@@ -728,11 +732,12 @@ function draw(){
  S.ixMk=L.createSeriesMarkers(S.ix,[]);
  S.hideVol=HV;S.hideIx=HX;
  S.rgMk=HX?L.createSeriesMarkers(S.rg,[]):null;   // index pane hidden: regime strip + markers at the foot of the price pane
- S.SIG=barSignals(rows);
+ S.SIG=barSignals(rows);S.PP=ppSignals(rows);
+ S.markers=[].concat(S.PP.idx.map(k=>({kind:'p',k,time:rows[k][0],position:'belowBar'})),S.markers);
  S.ribUp=(c=>/^#[0-9a-f]{6}$/i.test(c)?c+'2e':c)(css('--up'));S.ribDn=(c=>/^#[0-9a-f]{6}$/i.test(c)?c+'2e':c)(css('--down'));
  S.cs.attachPrimitive(new Ribbon());
  S.sheet=bg;
- S.vcUp=css('--up');S.vcDn=css('--down');
+ S.vcUp=css('--up');S.vcDn=css('--down');S.ppGrey=css('--muted');
  if(VC)S.cs.attachPrimitive(new VolCandles());
  S.cs.attachPrimitive(new Badges());   // after the candles so labels sit on top; normal layer so Print captures them
  try{S.rg.priceScale().applyOptions({scaleMargins:{top:HX?0.955:0.93,bottom:0},visible:false});S.ix.priceScale().applyOptions({scaleMargins:{top:0.06,bottom:0.12}});
@@ -870,6 +875,33 @@ function barSignals(rows){
    nr[k]=narrow&&h<=rows[k-1][2]&&l>=rows[k-1][3]}}
  return {mb,nr};
 }
+/* ---- PP VOL (pocket pivot), as in the VCP-Tightness Pine script:
+   green day = close > open and close > previous close; for each of the prior 10 sessions that is a down day
+   (not close > open and not close > its previous close), today's volume must be >= that day's volume.
+   Outcome of an entry at the PP close: the close 10 sessions later vs the entry (green higher, red lower).
+   Never looks past the replay cursor: fewer than 10 sessions after the PP = pending. */
+const PPN=10;
+function ppSummary(rows,r){   // whole-history PP entries for one stock, plus the PP nearest before/at the breakout
+ const {idx,pp}=ppSignals(rows),last=rows.length-1;let g=0,b=0,p=0,pre=null;
+ const bi=r&&!r.no_bo&&r.bo_date?idxOf(rows,r.bo_date):-1;
+ for(const k of idx){if(k+PPN>last)p++;else (rows[k+PPN][4]>rows[k][4]?g++:b++);
+  if(bi>=0&&k<bi&&k>=bi-PPN)pre={k,date:rows[k][0],r:k+PPN<=last?(rows[k+PPN][4]/rows[k][4]-1)*100:null}}
+ const onBo=bi>=0&&pp[bi]?{r:bi+PPN<=last?(rows[bi+PPN][4]/rows[bi][4]-1)*100:null}:null;
+ return {n:idx.length,g,b,p,pre,onBo};
+}
+function ppSignals(rows){
+ const n=rows.length,pp=new Array(n).fill(false),idx=[];
+ for(let k=PPN+1;k<n;k++){const [,o,,,c,v]=rows[k];if(!(c>o&&c>rows[k-1][4]))continue;let ok=true;
+  for(let i=1;i<=PPN;i++){const r=rows[k-i],up=r[4]>r[1]||r[4]>rows[k-i-1][4];if(!up&&r[5]>v){ok=false;break}}
+  if(ok){pp[k]=true;idx.push(k)}}
+ return {pp,idx};
+}
+function ppOut(k,last){const rows=C[cur];if(k+PPN>last)return null;const r=(rows[k+PPN][4]/rows[k][4]-1)*100;return {r,win:r>0,flat:r===0,exit:rows[k+PPN][0]}}
+function ppStats(last){
+ if(!S.PP)return null;let g=0,b=0,p=0,sum=0;
+ for(const k of S.PP.idx){if(k>last)break;const o=ppOut(k,last);if(!o)p++;else{o.win?g++:b++;sum+=o.r}}
+ return {n:g+b+p,g,b,p,avg:g+b?sum/(g+b):null};
+}
 /* ---- 10/20 ribbon: the chart library cannot fill between two lines, so a pane primitive draws it ---- */
 /* ---- chart labels (Low, BO, 52wH, Top, quarterly results): outlined, lightly tinted badges ---- */
 class Badges{
@@ -882,7 +914,11 @@ class Badges{
    ctx.font='600 10.5px "JetBrains Mono", ui-monospace, monospace';ctx.textBaseline='middle';ctx.textAlign='center';
    const stack={};                                  // badges on the same bar and side stack instead of overlapping
    for(const m of S.markers){
-    if(m.time>lastT||(S.blind&&m.kind==='k')||(m.kind==='k'&&!IND.lbl)||(m.kind==='q'&&!IND.qlb))continue;
+    if(m.time>lastT||(S.blind&&m.kind==='k')||(m.kind==='k'&&!IND.lbl)||(m.kind==='q'&&!IND.qlb)||(m.kind==='p'&&!IND.pp))continue;
+    if(m.kind==='p'){   // compact: a solid triangle under the bar; the % move is in the legend on hover
+     const o=ppOut(m.k,last),x=ts.logicalToCoordinate(m.k),yb=S.cs.priceToCoordinate(rows[m.k][3]);if(x==null||yb==null)continue;
+     const key=m.k+'b',off=stack[key]||0;stack[key]=off+11;const y=yb+5+off;
+     ctx.fillStyle=o?(o.win?S.vcUp:S.vcDn):S.ppGrey;ctx.globalAlpha=0.95;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4.5,y+7);ctx.lineTo(x+4.5,y+7);ctx.closePath();ctx.fill();ctx.globalAlpha=1;continue}
     const k=idxOf(rows,m.time),x=ts.logicalToCoordinate(k);if(x==null)continue;
     const below=m.position==='belowBar',yb=S.cs.priceToCoordinate(rows[k][below?3:2]);if(yb==null)continue;
     const lines=String(m.text).split('\n'),h=4+12*lines.length,key=k+(below?'b':'a'),off=stack[key]||0,n=(stack[key+'n']=(stack[key+'n']||0)+1);stack[key]=off+h+4;
@@ -952,7 +988,7 @@ function ema(v,n){const k=2/(n+1),o=[];let e=null,c=0,s=0;
  for(const x of v){if(x==null){o.push(e);continue}
   if(e==null){s+=x;c++;if(c===n)e=s/n;o.push(e)}else{e=x*k+e*(1-k);o.push(e)}}
  return o}
-const IND={e10:true,e20:true,m50:true,m200:true,ie10:true,ie20:true,rg:true,rib:true,mb:true,nr:true,vc:false,vol:true,ixp:true,lbl:true,qlb:true};
+const IND={e10:true,e20:true,m50:true,m200:true,ie10:true,ie20:true,rg:true,rib:true,mb:true,nr:true,vc:false,vol:true,ixp:true,lbl:true,qlb:true,pp:true};
 try{Object.assign(IND,JSON.parse(localStorage.getItem('winners-ind')||'{}'))}catch(e){}
 function applyInd(){
  if(S.e10){S.e10.applyOptions({visible:IND.e10});S.e20.applyOptions({visible:IND.e20});S.m50.applyOptions({visible:IND.m50});S.m200.applyOptions({visible:IND.m200});S.ie10.applyOptions({visible:IND.ie10&&!S.hideIx});S.ie20.applyOptions({visible:IND.ie20&&!S.hideIx});S.rg.applyOptions({visible:IND.rg});if(S.ixMk&&!IND.rg)S.ixMk.setMarkers([])}
@@ -1064,7 +1100,8 @@ function select(s){
   .map(([k,d,x])=>{const g=d?regAt(d):null;return `<div class="tl"><span class="k">${k}</span><span class="d">${fmtD(d)}</span><span class="x">${x}</span>${g&&g.s?`<span class="x" style="color:var(${REGV[g.s]})">Market: ${REGN[g.s]}</span>`:''}</div>`}).join('');
  $('#r-score').textContent=r.score;
  const liq=r.median_turnover_cr;
- $('#r-chips').innerHTML=[`<span class="chip">${archetype(r)}</span>`,`<span class="chip ${r.earn_type==='Weak / none'?'bad':'good'}">Earnings: ${r.earn_type}</span>`,`<span class="chip ${liq<1?'bad':''}">₹${liq<1?liq.toFixed(2):liq.toFixed(1)} cr/day</span>`].join('');
+ $('#r-chips').innerHTML=[`<span class="chip">${archetype(r)}</span>`,`<span class="chip ${r.earn_type==='Weak / none'?'bad':'good'}">Earnings: ${r.earn_type}</span>`,`<span class="chip ${liq<1?'bad':''}">₹${liq<1?liq.toFixed(2):liq.toFixed(1)} cr/day</span>`,
+  (q=>`<span class="chip" id="pp-chip" title="Pocket-pivot entries on this chart, judged on the close ${PPN} sessions later">PP entries ${q.n}: <b style="color:var(--good)">${q.g} green</b> · <b style="color:var(--bad)">${q.b} red</b>${q.p?` · ${q.p} open`:''}</span>`+(r.no_bo?'':`<span class="chip ${q.pre||q.onBo?'good':''}" id="pp-bo">${q.onBo?`BO day was a PP${q.onBo.r!=null?` (${fmtPct(q.onBo.r)})`:''}`:'BO day not a PP'} · ${q.pre?`earlier PP ${fmtD(q.pre.date)}${q.pre.r!=null?` (${fmtPct(q.pre.r)})`:''}`:`no PP in the ${PPN} sessions before`}</span>`))(ppSummary(C[s],r))].join('');
  const vals={washout:'−'+Math.round(r.drawdown_into_low)+'%',rs_thrust:'+'+Math.round(r.rs_gain_low_to_bo)+' pts',higher_low:r.held_higher_low==null?'n/a':'',bo_volume:r.bo_vol_x+'×',accumulation:r.updown_vol+'',nh_trend:'',rs_new_high:'',earnings:'',liquidity:'₹'+liq+' cr'};
  const LV={rs_new_high:r.rs_hi_date?fmtD(r.rs_hi_date):'',near_high:r.pct_from_hi!=null?fmtPct(r.pct_from_hi):'',bo_volume:r.no_bo?'':r.bo_vol_x+'×',accumulation:r.updown_vol+'',market:LIVE?REGN[LIVE.regime]:''};
  $('#r-checks').innerHTML=(r.tier==='L'&&LIVE?LIVE.checks:CHK).map(([k,l])=>{const v=r.checks[k];if(r.tier==='L')vals[k]=LV[k]||'';const m=v===true?'<span class="m y">✓</span>':v===false?'<span class="m n">✗</span>':'<span class="m na">–</span>';return `<li>${m}<span>${l}</span><span class="val">${vals[k]||''}</span></li>`}).join('');
