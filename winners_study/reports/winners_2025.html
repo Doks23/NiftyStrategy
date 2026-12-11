@@ -335,7 +335,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <button data-ind="lbl" aria-pressed="true" title="Show or hide the key-date labels (Low, BO, 52wH, Top) and the pre-breakout range lines"><i style="background:transparent;border:1px solid var(--accent);height:8px;width:14px;border-radius:2px"></i>Labels</button>
           <button data-ind="qlb" aria-pressed="true" title="Show or hide the quarterly-result labels"><i style="background:var(--up);height:8px;width:3px"></i>Results</button>
           <button data-ind="nr" aria-pressed="true" title="NR7 + inside bar: the narrowest true range of the last 7 bars, inside the previous bar"><i style="background:#E040FB;height:8px"></i>NR7</button>
-          <button data-ind="pp" aria-pressed="true" title="Pocket pivot (PP VOL): green candle (close above open and above the previous close) on volume at least as high as every down-day volume of the prior 10 sessions. Triangle under the bar = entry at that close; green if the close 10 sessions later is higher, red if lower, grey while fewer than 10 sessions have passed"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>PP</button>
+          <button data-ind="pp" aria-pressed="true" title="Pocket pivot (PP VOL): green candle (close above open and above the previous close) on volume at least as high as every down-day volume of the prior 10 sessions. Small diamond above the bar = entry at that close; green if the close 10 sessions later is higher, red if lower, grey while fewer than 10 sessions have passed"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;width:8px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)"></i>PP</button>
         </div></div>
         <div class="indgrp"><span class="indlab">Index</span>
         <div class="seg ind" role="group" aria-label="Lines on the Smallcap 250 chart">
@@ -735,7 +735,7 @@ function draw(){
  S.hideVol=HV;S.hideIx=HX;
  S.rgMk=HX?L.createSeriesMarkers(S.rg,[]):null;   // index pane hidden: regime strip + markers at the foot of the price pane
  S.SIG=barSignals(rows);S.PP=ppSignals(rows);
- S.markers=[].concat(S.PP.idx.map(k=>({kind:'p',k,time:rows[k][0],position:'belowBar'})),S.markers);
+ S.markers=[].concat(S.PP.idx.map(k=>({kind:'p',k,time:rows[k][0],position:'aboveBar'})),S.markers);
  S.ribUp=(c=>/^#[0-9a-f]{6}$/i.test(c)?c+'2e':c)(css('--up'));S.ribDn=(c=>/^#[0-9a-f]{6}$/i.test(c)?c+'2e':c)(css('--down'));
  S.cs.attachPrimitive(new Ribbon());
  S.sheet=bg;
@@ -917,10 +917,10 @@ class Badges{
    const stack={};                                  // badges on the same bar and side stack instead of overlapping
    for(const m of S.markers){
     if(m.time>lastT||(S.blind&&m.kind==='k')||(m.kind==='k'&&!IND.lbl)||(m.kind==='q'&&!IND.qlb)||(m.kind==='p'&&!IND.pp))continue;
-    if(m.kind==='p'){   // compact: a solid triangle under the bar; the % move is in the legend on hover
-     const o=ppOut(m.k,last),x=ts.logicalToCoordinate(m.k),yb=S.cs.priceToCoordinate(rows[m.k][3]);if(x==null||yb==null)continue;
-     const key=m.k+'b',off=stack[key]||0;stack[key]=off+11;const y=yb+5+off;
-     ctx.fillStyle=o?(o.win?S.vcUp:S.vcDn):S.ppGrey;ctx.globalAlpha=0.95;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4.5,y+7);ctx.lineTo(x+4.5,y+7);ctx.closePath();ctx.fill();ctx.globalAlpha=1;continue}
+    if(m.kind==='p'){   // small solid diamond just above the candle; the % move is in the legend on hover
+     const o=ppOut(m.k,last),x=ts.logicalToCoordinate(m.k),yb=S.cs.priceToCoordinate(rows[m.k][2]);if(x==null||yb==null)continue;
+     const key=m.k+'a',off=stack[key]||0;stack[key]=off+9;const cy=yb-7-off,d=3.5;
+     ctx.fillStyle=o?(o.win?S.vcUp:S.vcDn):S.ppGrey;ctx.beginPath();ctx.moveTo(x,cy-d);ctx.lineTo(x+d,cy);ctx.lineTo(x,cy+d);ctx.lineTo(x-d,cy);ctx.closePath();ctx.fill();continue}
     const k=idxOf(rows,m.time),x=ts.logicalToCoordinate(k);if(x==null)continue;
     const below=m.position==='belowBar',yb=S.cs.priceToCoordinate(rows[k][below?3:2]);if(yb==null)continue;
     const lines=String(m.text).split('\n'),h=4+12*lines.length,key=k+(below?'b':'a'),off=stack[key]||0,n=(stack[key+'n']=(stack[key+'n']||0)+1);stack[key]=off+h+4;
