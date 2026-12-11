@@ -1,4 +1,4 @@
-"""Reference PP VOL (pocket pivot) dates and 10-session outcomes from the Pine rule (independent of the page)."""
+"""Reference PP VOL (pocket pivot) dates and outcomes (stop at the PP low, else the close 10 sessions later) from the Pine rule (independent of the page)."""
 import json, sys
 
 c = json.load(open(sys.argv[1])); out = {}
@@ -10,6 +10,7 @@ for s in sys.argv[2:]:
             continue
         down = [r[k - i][5] for i in range(1, 11) if not (r[k - i][4] > r[k - i][1] or r[k - i][4] > r[k - i - 1][4])]
         if all(v >= d for d in down):
-            pp.append([r[k][0], None if k + 10 >= len(r) else ("G" if r[k + 10][4] > cl else "R")])
+            sl = next((j for j in range(k + 1, min(k + 10, len(r) - 1) + 1) if r[j][3] < r[k][3]), None)   # stop at the PP low
+            pp.append([r[k][0], "R" if sl else None if k + 10 >= len(r) else ("G" if r[k + 10][4] > cl else "R")])
     out[s] = pp
 print(json.dumps(out))
