@@ -103,6 +103,8 @@ python -m winners_study.run --year 2025 --steps live_fetch,live_scan,build   # n
 
 Stocks above their 50-day average with a stage tag are scored on 9 checks: RS high, RS ahead of price, trend, near the high, breakout volume, accumulation, recent momentum burst, earnings, and market regime. The top `live.max_candidates` (40) get Screener earnings and NSE result dates. The report shows them in a "Live scan" group and table. A study stock that also appears in the scan gets a separate "(live)" entry. This is a watchlist built from the 2025 pattern, not a recommendation.
 
+
+**PP columns (live table).** `PP 1y (SL)`: pocket pivots in the last ~250 sessions, scored with the stop at the PP candle low (green / red / still open), the green rate and the average result. `Last PP`: the latest PP. OPEN means the stop has not been hit and it is under 10 sessions old, so the entry is still live; the cell shows the entry, the stop and its % risk, the move so far and the session count. Otherwise the cell shows SL HIT, GREEN or RED with the result. The header line counts the candidates with an open PP.
 ## Tests
 
 ```bash

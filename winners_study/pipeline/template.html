@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
 <style>
+.tdpp{white-space:nowrap;font-size:11.5px;text-align:left!important;line-height:1.35}.tdpp .muted{font-size:11px}.ppst{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:3px;border:1px solid currentColor}.ppst.open{color:var(--accent)}.ppst.g{color:var(--good)}.ppst.r{color:var(--bad)}
 /* Layout: a research notebook — thesis strip, then the five-stage pattern, then a stock-by-stock chart bench with a facts rail. */
 :root{
   --paper:#f3f5f7; --sheet:#ffffff; --ink:#16202c; --muted:#5b6876; --rule:#d9dfe6; --grid:#eceff3;
@@ -569,11 +570,14 @@ function renderLive(){
  const sec=$('#live-sec');$('#tab-live-link').hidden=!LIVE;if(!LIVE){sec.hidden=true;return}sec.hidden=false;
  const L=A.filter(r=>r.tier==='L'&&!EX[r.stock]);
  $('#live-min').textContent=LIVE.min_turnover_cr;
- $('#live-meta').innerHTML=`As of <b>${fmtD(LIVE.as_of)}</b>. Market regime now: <b style="color:var(${REGV[LIVE.regime]})">${REGN[LIVE.regime]}</b> since ${fmtD(LIVE.regime_since)}. Scanned ${LIVE.universe.toLocaleString('en-IN')} NSE equities: ${LIVE.liquid} liquid, ${LIVE.tagged} with a stage tag; the top ${L.length} by score are listed.`;
+ $('#live-meta').innerHTML=`As of <b>${fmtD(LIVE.as_of)}</b>. Market regime now: <b style="color:var(${REGV[LIVE.regime]})">${REGN[LIVE.regime]}</b> since ${fmtD(LIVE.regime_since)}. Scanned ${LIVE.universe.toLocaleString('en-IN')} NSE equities: ${LIVE.liquid} liquid, ${LIVE.tagged} with a stage tag; the top ${L.length} by score are listed.`+(n=>n?` <b>${n}</b> ${n>1?'have':'has'} an open pocket pivot (stop not hit, under ${PPN} sessions old).`:'')(L.filter(r=>{const P=C[r.stock]&&ppLive(C[r.stock]);return P&&P.lp&&!P.lp.t}).length);
  const tag=x=>`<span class="ltag t-${x[0]}">${x}</span>`;
- $('#live-table').innerHTML='<tr><th>Stock</th><th>Stage</th><th>Score</th><th>From 52w high</th><th>RS 52w high</th><th>Turnover</th><th>Earnings</th><th>Latest result</th></tr>'+L.map(r=>{
+ $('#live-table').innerHTML='<tr><th>Stock</th><th>Stage</th><th>Score</th><th>From 52w high</th><th>RS 52w high</th><th>Turnover</th><th>Earnings</th><th>Latest result</th><th title="Pocket pivots in the last ~250 sessions. Stop at the PP candle low: RED if hit within 10 sessions, else the close 10 sessions later decides">PP 1y (SL)</th><th title="Latest pocket pivot: OPEN = stop not hit and fewer than 10 sessions old (entry still live)">Last PP</th></tr>'+L.map(r=>{
   const q=[...(r.earnings||[])].filter(e=>e.rd<=r.as_of).pop();
-  return `<tr class="liverow" tabindex="0" data-s="${esc(r.stock)}"><td><button class="linkbtn">${esc(r.stock)}</button></td><td class="tdwrap">${r.tags.map(tag).join(' ')}</td><td>${r.score}/9</td><td class="${r.pct_from_hi>=-5?'pos':''}">${fmtPct(r.pct_from_hi)}</td><td>${r.rs_hi_date?fmtD(r.rs_hi_date):'—'}</td><td>₹${Math.round(r.median_turnover_cr)} cr</td><td>${r.earn_type}</td><td>${q?`${q.est?'~':''}${q.q}: ${q.np_yoy==null?'—':q.np_yoy===999?'TA':fmtPct(q.np_yoy)}${q.react!=null?` · day ${fmtPct(q.react)}`:''}`:'—'}</td></tr>`}).join('');
+  const P=C[r.stock]?ppLive(C[r.stock]):null,lp=P&&P.lp;
+  const ppc=!P||!P.n?'<td>—</td>':`<td class="tdpp"><b class="pos">${P.g}G</b> / <b class="neg">${P.b}R</b>${P.o?` / ${P.o} open`:''}<br><span class="muted">${P.g+P.b?Math.round(P.g/(P.g+P.b)*100)+'% green':''}${P.avg!=null?' · avg '+fmtPct(P.avg):''}</span></td>`;
+  const lpc=!lp?'<td>—</td>':!lp.t?`<td class="tdpp"><span class="ppst open">OPEN</span> ${fmtD(lp.date)}<br><span class="muted">${lp.entry.toFixed(1)} · SL ${lp.sl.toFixed(1)} (${fmtPct(lp.risk)})<br>now ${fmtPct(lp.now)} · day ${lp.ago}/${PPN}</span></td>`:`<td class="tdpp"><span class="ppst ${lp.t.win?'g':'r'}">${lp.t.sl?'SL HIT':lp.t.win?'GREEN':'RED'}</span> ${fmtD(lp.date)}<br><span class="muted">${fmtPct(lp.t.r)}${lp.t.sl?` on ${fmtD(lp.t.exit)}`:` after ${PPN} sessions`}<br>${lp.ago} session${lp.ago===1?'':'s'} ago</span></td>`;
+  return `<tr class="liverow" tabindex="0" data-s="${esc(r.stock)}"><td><button class="linkbtn">${esc(r.stock)}</button></td><td class="tdwrap">${r.tags.map(tag).join(' ')}</td><td>${r.score}/9</td><td class="${r.pct_from_hi>=-5?'pos':''}">${fmtPct(r.pct_from_hi)}</td><td>${r.rs_hi_date?fmtD(r.rs_hi_date):'—'}</td><td>₹${Math.round(r.median_turnover_cr)} cr</td><td>${r.earn_type}</td><td>${q?`${q.est?'~':''}${q.q}: ${q.np_yoy==null?'—':q.np_yoy===999?'TA':fmtPct(q.np_yoy)}${q.react!=null?` · day ${fmtPct(q.react)}`:''}`:'—'}</td>${ppc}${lpc}</tr>`}).join('');
  document.querySelectorAll('.liverow').forEach(tr=>{const go=()=>{showTab('charts');setGroup('L');select(tr.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
 }
 function setGroup(gp){
@@ -903,6 +907,13 @@ function ppSignals(rows){
   for(let i=1;i<=PPN;i++){const r=rows[k-i],up=r[4]>r[1]||r[4]>rows[k-i-1][4];if(!up&&r[5]>v){ok=false;break}}
   if(ok){pp[k]=true;idx.push(k)}}
  return {pp,idx};
+}
+function ppLive(rows,win=250){   // live scan: PP record over the last ~1 year and the state of the latest PP
+ const n=rows.length,last=n-1,{idx}=ppSignals(rows);let g=0,b=0,o=0,sum=0;
+ const ks=idx.filter(k=>k>=n-win);
+ for(const k of ks){const t=ppTrade(rows,k,last);if(!t)o++;else{t.win?g++:b++;sum+=t.r}}
+ let lp=null;if(ks.length){const k=ks[ks.length-1],t=ppTrade(rows,k,last);lp={k,date:rows[k][0],entry:rows[k][4],sl:rows[k][3],t,ago:last-k,now:(rows[last][4]/rows[k][4]-1)*100,risk:(rows[k][3]/rows[k][4]-1)*100}}
+ return {g,b,o,n:ks.length,avg:g+b?sum/(g+b):null,lp};
 }
 const ppTxt=o=>o?` (${o.sl?'SL hit ':''}${fmtPct(o.r)})`:'';
 function ppOut(k,last){return ppTrade(C[cur],k,last)}

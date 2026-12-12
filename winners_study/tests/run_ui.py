@@ -35,7 +35,7 @@ CHECKS = {
     "result_badges":      (["a.png", "b.png"], lambda d: d["libQ"] == 0),
     "tinted_labels":      (["a.png", "b.png"], lambda d: d["blind"] is True),
     "reviewed_flag":      (["a.png"], lambda d: d["a"]["cur"] != d["first"] and d["a"]["foot"].startswith("Reviewed 1 of") and not d["hid"]["firstListed"] and d["kept"]["rev"] and d["cleared"]),
-    "live_scan":          (["a.png", "b.png"], lambda d: d.get("skipped") or (d["rows"] > 0 and d["st"]["tab"] == "#charts" and d["st"]["grp"] == "L" and d["st"]["cur"] == d["first"] and d["st"]["checks"] == 9 and "Live" in d["st"]["ret"] and "stocks gained" in d["st"]["thesis"])),
+    "live_scan":          (["a.png", "b.png"], lambda d: d.get("skipped") or (d["rows"] > 0 and d["st"]["tab"] == "#charts" and d["st"]["grp"] == "L" and d["st"]["cur"] == d["first"] and d["st"]["checks"] == 9 and "Live" in d["st"]["ret"] and "stocks gained" in d["st"]["thesis"] and d["pp"]["hdr"] == ["PP 1y (SL)", "Last PP"] and d["pp"]["cell"].startswith(d["pp"]["want"]) and d["pp"]["rec"].startswith(f"{d['pp']['g']}G"))),
     "pp_vol":             (["a.png", "@pp"], lambda d: all(v[1] for v in d["cmp"].values()) and d["st"]["pp"] > 0 and "green" in d["st"]["chip"] and "pocket pivot" in d["st"]["study"] and "BO day" in d["st"]["bo"] and d["leg"] and d["pend"] and d["off"] == {"leg": False, "kept": False} and d["ven"]["pp"] and d["ven"]["o"]["sl"] and "SL hit" in d["ven"]["leg"]),
     "label_toggles":      (["a.png"], lambda d: d["changed"] and d["st"]["range"] == 0 and d["st"]["pressed"] == ["false", "false"] and d["kept"] == {"lbl": False, "qlb": False}),
 }
