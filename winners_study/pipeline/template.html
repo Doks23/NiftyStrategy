@@ -1371,8 +1371,8 @@ function drDraw(ctx,rows,ts,lastT){   // saved drawings (none starting past the 
   if(m.k==='box'){const bx=Math.min(x1,x2),by=Math.min(y1,y2),bw=Math.abs(x2-x1),bh=Math.abs(y2-y1);
    ctx.globalAlpha=0.06;ctx.fillStyle=S.ppEntry;ctx.fillRect(bx,by,bw,bh);
    ctx.globalAlpha=0.45;ctx.strokeStyle=S.ppEntry;ctx.lineWidth=1;ctx.setLineDash(m.live?[4,3]:[]);ctx.strokeRect(bx,by,bw,bh);ctx.setLineDash([]);ctx.globalAlpha=1;continue}
-  ctx.strokeStyle=S.txCol;ctx.lineWidth=1.5;ctx.setLineDash(m.live?[4,3]:[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle=S.txCol;for(const [x,y] of [[x1,y1],[x2,y2]]){ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill()}
+  ctx.strokeStyle=S.ppEntry;ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+  {const a=Math.atan2(y2-y1,x2-x1),h=7;ctx.fillStyle=S.ppEntry;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-0.4),y2-h*Math.sin(a-0.4));ctx.lineTo(x2-h*Math.cos(a+0.4),y2-h*Math.sin(a+0.4));ctx.closePath();ctx.fill()}   // small arrowhead at the end
   ctx.font='600 11px "JetBrains Mono", ui-monospace, monospace';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.textAlign=x2>=x1?'left':'right';
   const t=drLabel(m),lx=x2+(x2>=x1?7:-7),ly=y2+(y2<=y1?-9:9);
   ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(t,lx,ly);ctx.fillStyle=m.p2>=m.p1?S.vcUp:S.vcDn;ctx.fillText(t,lx,ly)}
