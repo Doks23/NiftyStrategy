@@ -58,7 +58,7 @@ Each stock's tier comes from its actual low-to-high move in the year, measured o
 
 ## Notes
 
-The `My notes` panel under the chart holds free text per stock and saves as you type. `T Text` (or the T key) pins a short note to a date and price on the chart. Each pinned note is listed under the text box with a ✕ to delete it, and replay hides notes dated after the cursor. `╱ Line` (L) draws a line between two clicks, labelled with the % move and the number of bars; `▭ Box` (B) draws a lightly filled rectangle between two corners. Click a drawing or a text note on the chart to select it, then `✕ Remove` (or Delete); drawings are also listed with the notes (✕ deletes) and saved with them; Esc cancels one in progress. Stocks with notes show ✎ in the watchlist. Notes are kept in the page's shared data (collection `notes`), or in the browser when that is unavailable.
+The `My notes` panel under the chart holds free text per stock and saves as you type. `T Text` (or the T key) pins a short note to a date and price on the chart; Enter saves, Shift+Enter starts a new line. Each pinned note is listed under the text box with a ✕ to delete it, and replay hides notes dated after the cursor. `╱ Line` (L) draws a line between two clicks, labelled with the % move and the number of bars; `▭ Box` (B) draws a lightly filled rectangle between two corners. Click a drawing or a text note on the chart to select it, then `✕ Remove` (or Delete); drawings are also listed with the notes (✕ deletes) and saved with them; Esc cancels one in progress. Stocks with notes show ✎ in the watchlist. Notes are kept in the page's shared data (collection `notes`), or in the browser when that is unavailable.
 
 ## Reviewing stocks
 
