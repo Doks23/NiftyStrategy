@@ -7,7 +7,7 @@
 <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 .dr-del{position:absolute;z-index:6;font:600 11px var(--f-mono);padding:2px 8px;border:1px solid var(--down);border-radius:4px;background:var(--paper);color:var(--down);cursor:pointer}
-.tx-in{position:absolute;z-index:5;width:240px;font:12px var(--f-mono);padding:4px 7px;border:1px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--ink)}
+.tx-in{resize:none;overflow:hidden;line-height:1.35;position:absolute;z-index:5;width:240px;font:12px var(--f-mono);padding:4px 7px;border:1px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--ink)}
 #nt-text{width:100%;box-sizing:border-box;font:13px/1.45 inherit;font-family:inherit;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);resize:vertical}
 .nt-marks{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px}.nt-marks li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid var(--rule)}.nt-marks li span{flex:1}.nt-marks button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}.nt-marks button:hover{color:var(--bad)}
 .pitem .ntt{color:var(--accent);margin-left:4px}
@@ -388,7 +388,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </aside>
       <div class="ws-chart">
         <div class="legend-ohlc" id="legend"></div>
-        <div class="ms-box" id="ms-box" hidden></div><div class="ms-lab" id="ms-lab" hidden></div><div class="ms-hint" id="ms-hint" hidden></div><button class="dr-del" id="dr-del" type="button" hidden title="Remove (Delete)">✕ Remove</button><input class="tx-in" id="tx-in" maxlength="120" placeholder="Note · Enter to save, Esc to cancel" hidden>
+        <div class="ms-box" id="ms-box" hidden></div><div class="ms-lab" id="ms-lab" hidden></div><div class="ms-hint" id="ms-hint" hidden></div><button class="dr-del" id="dr-del" type="button" hidden title="Remove (Delete)">✕ Remove</button><textarea class="tx-in" id="tx-in" maxlength="300" rows="1" placeholder="Note · Enter to save · Shift+Enter new line · Esc to cancel" hidden></textarea>
         <div id="chart"></div>
       </div>
     </div>
@@ -535,7 +535,8 @@ const EX_REASONS=['Not classified as PPVOL setup','Not a clean move','Illiquid /
 let SHOWRM=false;   // watchlist: show removed stocks (struck through) for undo
 const REV={};let HIDEREV=false,revDb=null;   // stocks flagged as reviewed
 const NOTES={};let ntDb=null,ntTimer=null;const TX={on:false,pt:null};   // notes per stock, chart text tool
-const DR={mode:null,a:null,live:null,sel:null};   // line / box drawing tool; sel = drawing picked on the chart
+const DR={mode:null,a:null,live:null,sel:null},TXL=14;   // TXL: line height of multi-line chart notes
+   // line / box drawing tool; sel = drawing picked on the chart
 function hasNote(s){const n=NOTES[s];return !!(n&&((n.text||'').trim()||(n.marks||[]).length||(n.draws||[]).length))}
 const exKey=s=>s.replace(/[^A-Za-z0-9_\-~:@]/g,c=>'+'+c.charCodeAt(0).toString(16));   // GVT&D -> GVT+26D
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1313,7 +1314,7 @@ function renderNotes(){
  if(document.activeElement!==ta)ta.value=n.text||'';
  const ul=$('#nt-marks');ul.innerHTML='';
  [...(n.marks||[])].sort((a,b)=>a.t.localeCompare(b.t)).forEach(m=>{const li=document.createElement('li'),d=document.createElement('b'),sp=document.createElement('span'),x=document.createElement('button');
-  d.className='mono';d.textContent=fmtD(m.t);sp.textContent=m.txt;x.textContent='✕';x.title='Delete this chart note';x.setAttribute('aria-label','Delete chart note '+m.txt);
+  d.className='mono';d.textContent=fmtD(m.t);sp.textContent=m.txt.replace(/\n/g,' / ');x.textContent='✕';x.title='Delete this chart note';x.setAttribute('aria-label','Delete chart note '+m.txt);
   x.onclick=()=>{n.marks=n.marks.filter(z=>z!==m);if(DR.sel===m)drPick(null);ntSave(cur);renderNotes();S.repaint&&S.repaint()};
   li.append(d,sp,x);ul.append(li)});
  (n.draws||[]).forEach(m=>{const li=document.createElement('li'),d=document.createElement('b'),sp=document.createElement('span'),x=document.createElement('button');
@@ -1332,12 +1333,14 @@ function txSet(on){
 function txPlace(pt,x,y){
  TX.pt=pt;const inp=$('#tx-in'),cw=$('#chart').clientWidth;
  Object.assign(inp.style,{left:Math.max(4,Math.min(cw-250,x-10))+'px',top:Math.max(4,y-14)+'px'});
- inp.value='';inp.hidden=false;$('#ms-hint').hidden=true;setTimeout(()=>inp.focus(),0);
+ inp.value='';inp.rows=1;inp.hidden=false;$('#ms-hint').hidden=true;setTimeout(()=>inp.focus(),0);
 }
+$('#tx-in').addEventListener('input',e=>{e.target.rows=Math.min(6,e.target.value.split('\n').length)});   // grow with Shift+Enter lines
 $('#tx-in').addEventListener('keydown',e=>{
  e.stopPropagation();
  if(e.key==='Escape'){txSet(false);return}
- if(e.key!=='Enter')return;
+ if(e.key!=='Enter'||e.shiftKey)return;   // Shift+Enter = new line
+ e.preventDefault();
  const v=e.target.value.trim(),pt=TX.pt;
  if(v&&pt&&cur){const n=ntGet(cur);n.marks=(n.marks||[]).concat({t:C[cur][pt.i][0],p:+pt.price.toFixed(2),txt:v});ntSave(cur);renderNotes()}
  txSet(false);S.repaint&&S.repaint();
@@ -1348,8 +1351,9 @@ function txMarks(ctx,rows,ts,lastT){   // chart notes: text with a dot at the pi
  ctx.save();ctx.font='600 11.5px "JetBrains Mono", ui-monospace, monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const m of n.marks){if(m.t>lastT)continue;const x=ts.logicalToCoordinate(idxOf(rows,m.t)),y=S.cs.priceToCoordinate(m.p);if(x==null||y==null)continue;
   ctx.fillStyle=S.ppEntry;ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill();
-  if(m===DR.sel){const w=ctx.measureText(m.txt).width;ctx.strokeStyle=S.ppEntry;ctx.lineWidth=1;ctx.strokeRect(x-5,y-9,w+15,18)}
-  ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(m.txt,x+6,y);ctx.fillStyle=S.txCol;ctx.fillText(m.txt,x+6,y)}
+  const ls=m.txt.split('\n');
+  if(m===DR.sel){const w=Math.max(...ls.map(t=>ctx.measureText(t).width));ctx.strokeStyle=S.ppEntry;ctx.lineWidth=1;ctx.strokeRect(x-5,y-9,w+15,18+(ls.length-1)*TXL)}
+  ls.forEach((t,j)=>{ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(t,x+6,y+j*TXL);ctx.fillStyle=S.txCol;ctx.fillText(t,x+6,y+j*TXL)})}
  ctx.restore();
 }
 /* ---- line and box drawings, saved with the stock's notes ---- */
@@ -1384,7 +1388,7 @@ function drDraw(ctx,rows,ts,lastT){   // saved drawings (none starting past the 
  ctx.restore();
 }
 function drXY(m){const rows=C[cur],ts=chart.timeScale();return [ts.logicalToCoordinate(idxOf(rows,m.t1)),S.cs.priceToCoordinate(m.p1),ts.logicalToCoordinate(idxOf(rows,m.t2)),S.cs.priceToCoordinate(m.p2)]}
-const TXM=document.createElement('canvas').getContext('2d');   // measures chart-note text for clicks
+const TXM=document.createElement('canvas').getContext('2d');   // measures chart-note text for clicks   // measures chart-note text for clicks
 function drHit(x,y){   // what is under the pointer: a text note, a line (within 6px) or a box (inside / on it)
  const n=cur&&NOTES[cur];if(!n||!chart||!((n.draws||[]).length||(n.marks||[]).length))return null;let best=null,bd=7;
  for(const m of n.draws||[]){const [x1,y1,x2,y2]=drXY(m);if([x1,y1,x2,y2].some(v=>v==null))continue;let d;
@@ -1393,7 +1397,8 @@ function drHit(x,y){   // what is under the pointer: a text note, a line (within
   if(d<bd||(d===bd&&m.k==='line')){bd=d;best=m}}
  const rows=C[cur],ts=chart.timeScale();TXM.font='600 11.5px "JetBrains Mono", ui-monospace, monospace';
  for(const m of n.marks||[]){const mx=ts.logicalToCoordinate(idxOf(rows,m.t)),my=S.cs.priceToCoordinate(m.p);if(mx==null||my==null)continue;
-  if(x>=mx-5&&x<=mx+8+TXM.measureText(m.txt).width&&Math.abs(y-my)<=9)return m}   // text wins: it sits on top
+  const ls=m.txt.split('\n'),w=Math.max(...ls.map(t=>TXM.measureText(t).width));
+  if(x>=mx-5&&x<=mx+8+w&&y>=my-9&&y<=my+9+(ls.length-1)*TXL)return m}   // text wins: it sits on top
  return best;
 }
 function drPick(m,x,y){
