@@ -529,7 +529,7 @@ const REG=(()=>{const c=IDX.map(x=>x[4]),e10=ema(c,10),e20=ema(c,20);
   st.push(s);since.push(sn)}
  return {e10,e20,st,since,chg};})();
 function regAt(d){let k=IDXI.get(d);if(k==null){k=-1;for(let j=0;j<IDX.length&&IDX[j][0]<=d;j++)k=j}return k<0?null:{s:REG.st[k],since:REG.since[k]}}
-const EX_REASONS=['Not classified as PPVOL setup','Illiquid / hard to replicate','Takeover or corporate event','Price-only move (no earnings support)','Operator-style move','Bad data or wrong symbol','Other'];
+const EX_REASONS=['Not classified as PPVOL setup','Not a clean move','Illiquid / hard to replicate','Takeover or corporate event','Price-only move (no earnings support)','Operator-style move','Bad data or wrong symbol','Other'];
 let SHOWRM=false;   // watchlist: show removed stocks (struck through) for undo
 const REV={};let HIDEREV=false,revDb=null;   // stocks flagged as reviewed
 const NOTES={};let ntDb=null,ntTimer=null;const TX={on:false,pt:null};   // notes per stock, chart text tool
