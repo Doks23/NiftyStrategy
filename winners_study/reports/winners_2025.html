@@ -6,6 +6,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
 <style>
+.tx-in{position:absolute;z-index:5;width:240px;font:12px var(--f-mono);padding:4px 7px;border:1px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--ink)}
+#nt-text{width:100%;box-sizing:border-box;font:13px/1.45 inherit;font-family:inherit;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);resize:vertical}
+.nt-marks{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px}.nt-marks li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid var(--rule)}.nt-marks li span{flex:1}.nt-marks button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}.nt-marks button:hover{color:var(--bad)}
+.pitem .ntt{color:var(--accent);margin-left:4px}
+
 .tdpp{white-space:nowrap;font-size:11.5px;text-align:left!important;line-height:1.35}.tdpp .muted{font-size:11px}.ppst{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:3px;border:1px solid currentColor}.ppst.open{color:var(--accent)}.ppst.g{color:var(--good)}.ppst.r{color:var(--bad)}
 /* Layout: a research notebook — thesis strip, then the five-stage pattern, then a stock-by-stock chart bench with a facts rail. */
 :root{
@@ -336,7 +341,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <button data-ind="lbl" aria-pressed="true" title="Show or hide the key-date labels (Low, BO, 52wH, Top) and the pre-breakout range lines"><i style="background:transparent;border:1px solid var(--accent);height:8px;width:14px;border-radius:2px"></i>Labels</button>
           <button data-ind="qlb" aria-pressed="true" title="Show or hide the quarterly-result labels"><i style="background:var(--up);height:8px;width:3px"></i>Results</button>
           <button data-ind="nr" aria-pressed="true" title="NR7 + inside bar: the narrowest true range of the last 7 bars, inside the previous bar"><i style="background:#E040FB;height:8px"></i>NR7</button>
-          <button data-ind="pp" aria-pressed="true" title="Pocket pivot (PP VOL): green candle (close above open and above the previous close) on volume at least as high as every down-day volume of the prior 10 sessions. Small diamond above the bar = entry at that close, stop at that candle's low. Red if any of the next 10 sessions trades below the low (SL hit); otherwise green if the close 10 sessions later is higher, red if not. Grey while pending"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;width:8px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)"></i>PP</button>
+          <button data-ind="pp" aria-pressed="true" title="Pocket pivot (PP VOL): green candle (close above open and above the previous close) on volume at least as high as every down-day volume of the prior 10 sessions. Small diamond above the bar = entry at that close, stop at that candle's low. Entry and SL lines show for the latest PP up to the bar under the cursor. Red if any of the next 10 sessions trades below the low (SL hit); otherwise green if the close 10 sessions later is higher, red if not. Grey while pending"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;width:8px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)"></i>PP</button>
         </div></div>
         <div class="indgrp"><span class="indlab">Index</span>
         <div class="seg ind" role="group" aria-label="Lines on the Smallcap 250 chart">
@@ -350,6 +355,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <button id="v-full" aria-pressed="false">Whole move</button>
         </div>
         <button class="ms-btn" id="ms-toggle" aria-pressed="false" title="Measure the % move between two points (M)">↕ Measure %</button>
+        <button class="ms-btn" id="tx-btn" type="button" aria-pressed="false" title="Write a note on the chart: click a point, type, press Enter (T)">T Text</button>
         <button class="ms-btn" id="vc-btn" type="button" aria-pressed="false" title="Volume candles: each candle's width shows its volume against the 50-day average. Hides the volume and index panes; the market regime strip stays at the foot of the chart.">▮ Volume candles</button>
         <button class="ms-btn" id="pr-btn" type="button" title="Save this chart as a print-ready PDF (A4 landscape)">⎙ Print</button><span class="pr-msg" id="pr-msg" aria-live="polite"></span>
         <button class="rp-main" id="rp-toggle" aria-pressed="false">▶ Replay</button>
@@ -379,7 +385,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </aside>
       <div class="ws-chart">
         <div class="legend-ohlc" id="legend"></div>
-        <div class="ms-box" id="ms-box" hidden></div><div class="ms-lab" id="ms-lab" hidden></div><div class="ms-hint" id="ms-hint" hidden></div>
+        <div class="ms-box" id="ms-box" hidden></div><div class="ms-lab" id="ms-lab" hidden></div><div class="ms-hint" id="ms-hint" hidden></div><input class="tx-in" id="tx-in" maxlength="120" placeholder="Note · Enter to save, Esc to cancel" hidden>
         <div id="chart"></div>
       </div>
     </div>
@@ -398,6 +404,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="exbox" id="exbox"></div>
     </div>
     <div class="panel"><h3>Read</h3><p class="read" id="r-read"></p></div>
+    <div class="panel nt"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>My notes</h3><span class="muted nt-st" id="nt-st" aria-live="polite"></span></div>
+      <textarea id="nt-text" rows="4" maxlength="4000" placeholder="Your notes on this stock: entry plan, what you saw, what to watch. Saves as you type."></textarea>
+      <ul class="nt-marks" id="nt-marks"></ul>
+      <p class="note">Use <b>T Text</b> on the chart (or press T) to pin a note to a date and price. Notes are saved with this page.</p></div>
     <div class="panel"><h3>Quarterly results (YoY)</h3><div class="tbl-wrap"><table id="r-earn"></table></div><p class="note">Result = the board-meeting date filed on NSE; “~” marks an estimate (SEBI deadline: quarter end + 45 days, +60 for March) where NSE has no record. Day = the stock's move on the result day or the next session (whichever traded more), with volume vs its 50-day average. “TA” = loss → profit. During replay, quarters not yet reported are faded.</p></div>
   </div>
   <div class="info2">
@@ -521,6 +531,8 @@ function regAt(d){let k=IDXI.get(d);if(k==null){k=-1;for(let j=0;j<IDX.length&&I
 const EX_REASONS=['Illiquid / hard to replicate','Takeover or corporate event','Price-only move (no earnings support)','Operator-style move','Bad data or wrong symbol','Other'];
 let SHOWRM=false;   // watchlist: show removed stocks (struck through) for undo
 const REV={};let HIDEREV=false,revDb=null;   // stocks flagged as reviewed
+const NOTES={};let ntDb=null,ntTimer=null;const TX={on:false,pt:null};   // notes per stock, chart text tool
+function hasNote(s){const n=NOTES[s];return !!(n&&((n.text||'').trim()||(n.marks||[]).length))}
 const exKey=s=>s.replace(/[^A-Za-z0-9_\-~:@]/g,c=>'+'+c.charCodeAt(0).toString(16));   // GVT&D -> GVT+26D
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let exDb=null,exMode='local';
@@ -596,7 +608,7 @@ const READ={"CUPID":"Biggest winner, but the textbook signals were weak at entry
 let sortKey='ret',cur=null;
 function list(){
  const rows=[...GAall()].filter(r=>(SHOWRM||!EX[r.stock]||r.stock===cur)&&(!HIDEREV||!REV[r.stock]||r.stock===cur)).sort((a,b)=>(!!EX[a.stock]-!!EX[b.stock])||(sortKey==='ret'?b.calc_return-a.calc_return:sortKey==='score'?(b.score-a.score||b.calc_return-a.calc_return):a.low_date.localeCompare(b.low_date)));
- $('#plist').innerHTML=rows.map(r=>`<button class="pitem${EX[r.stock]?' ex':''}${REV[r.stock]?' rv':''}" role="listitem" data-s="${r.stock}" aria-current="${r.stock===cur}" title="${EX[r.stock]?'Removed from the study':''}"><span>${r.stock}${GROUP==='all'&&r.tier===2?'<small class="t2">T2</small>':''}${EX[r.stock]?'<small class="t2">✕</small>':''}${REV[r.stock]?'<small class="rvt">✓</small>':''}</span><span class="r">${sortKey==='score'?r.score+'/9':sortKey==='low'?fmtD(r.low_date):fmtPct(r.calc_return)}</span></button>`).join('');
+ $('#plist').innerHTML=rows.map(r=>`<button class="pitem${EX[r.stock]?' ex':''}${REV[r.stock]?' rv':''}" role="listitem" data-s="${r.stock}" aria-current="${r.stock===cur}" title="${EX[r.stock]?'Removed from the study':''}"><span>${r.stock}${GROUP==='all'&&r.tier===2?'<small class="t2">T2</small>':''}${EX[r.stock]?'<small class="t2">✕</small>':''}${REV[r.stock]?'<small class="rvt">✓</small>':''}${hasNote(r.stock)?'<small class="ntt" title="Has notes">✎</small>':''}</span><span class="r">${sortKey==='score'?r.score+'/9':sortKey==='low'?fmtD(r.low_date):fmtPct(r.calc_return)}</span></button>`).join('');
  document.querySelectorAll('.pitem').forEach(b=>b.onclick=()=>select(b.dataset.s));
  const nRm=GAall().filter(r=>EX[r.stock]).length,f=$('#wl-rm');
  f.hidden=!nRm;f.textContent=SHOWRM?`Hide removed (${nRm})`:`Show removed (${nRm})`;f.onclick=()=>{SHOWRM=!SHOWRM;list()};
@@ -696,6 +708,8 @@ const fmtV=v=>v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed(2)+' L':v>=
 function legend(i){
  const rows=C[cur];if(i==null||i<0)return;const x=rows[i],p=i>0?rows[i-1]:null;
  const ch=p?(x[4]/p[4]-1)*100:0,col=ch>=0?'var(--good)':'var(--bad)';
+ {let nf=null;if(S.PP)for(let j=S.PP.idx.length-1;j>=0;j--)if(S.PP.idx[j]<=i){nf=S.PP.idx[j];break}   // PP in play at the cursor: the latest one up to this bar
+  if(nf!==S.ppFocus){S.ppFocus=nf;S.repaint&&S.repaint()}}
  const f=v=>v==null?'—':v.toFixed(2);
  $('#legend').innerHTML=`<span><b>${cur}</b> <span class="lb">· 1D · NSE</span></span>`+
   `<span><span class="lb">O</span> <b style="color:${col}">${f(x[1])}</b></span><span><span class="lb">H</span> <b style="color:${col}">${f(x[2])}</b></span><span><span class="lb">L</span> <b style="color:${col}">${f(x[3])}</b></span><span><span class="lb">C</span> <b style="color:${col}">${f(x[4])}</b> <span style="color:${col}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></span>`+
@@ -743,7 +757,7 @@ function draw(){
  S.ribUp=(c=>/^#[0-9a-f]{6}$/i.test(c)?c+'2e':c)(css('--up'));S.ribDn=(c=>/^#[0-9a-f]{6}$/i.test(c)?c+'2e':c)(css('--down'));
  S.cs.attachPrimitive(new Ribbon());
  S.sheet=bg;
- S.vcUp=css('--up');S.vcDn=css('--down');S.ppGrey=css('--muted');
+ S.vcUp=css('--up');S.vcDn=css('--down');S.ppGrey=css('--muted');S.ppEntry=css('--accent');S.txCol=css('--ink');
  if(VC)S.cs.attachPrimitive(new VolCandles());
  S.cs.attachPrimitive(new Badges());   // after the candles so labels sit on top; normal layer so Print captures them
  try{S.rg.priceScale().applyOptions({scaleMargins:{top:HX?0.955:0.93,bottom:0},visible:false});S.ix.priceScale().applyOptions({scaleMargins:{top:0.06,bottom:0.12}});
@@ -918,6 +932,27 @@ function ppLive(rows,win=250){   // live scan: PP record over the last ~1 year a
  return {g,b,o,n:ks.length,avg:g+b?sum/(g+b):null,lp};
 }
 const ppTxt=o=>o?` (${o.sl?'SL hit ':''}${fmtPct(o.r)})`:'';
+/* entry and stop lines for one PP: the latest PP up to the bar under the cursor, else up to the current bar */
+function ppLines(ctx,rows,ts,last){
+ if(!IND.pp||!S.PP)return;
+ let k=S.ppFocus!=null&&S.ppFocus<=last?S.ppFocus:null;
+ if(k==null){for(let j=S.PP.idx.length-1;j>=0;j--)if(S.PP.idx[j]<=last){k=S.PP.idx[j];break}}
+ if(k==null)return;
+ const o=ppTrade(rows,k,last),end=o?k+o.days:last,e=rows[k][4],sl=rows[k][3];
+ const x0=ts.logicalToCoordinate(k),x1=ts.logicalToCoordinate(end),ye=S.cs.priceToCoordinate(e),ys=S.cs.priceToCoordinate(sl);
+ if(x0==null||x1==null||ye==null||ys==null)return;
+ const xe=Math.max(x1,x0+24);
+ ctx.save();ctx.globalAlpha=0.07;ctx.fillStyle=S.vcDn;ctx.fillRect(x0,Math.min(ye,ys),xe-x0,Math.abs(ys-ye));ctx.globalAlpha=1;
+ ctx.lineWidth=1.2;ctx.strokeStyle=S.ppEntry;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x0,ye);ctx.lineTo(xe,ye);ctx.stroke();
+ ctx.strokeStyle=S.vcDn;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x0,ys);ctx.lineTo(xe,ys);ctx.stroke();ctx.setLineDash([]);
+ if(o&&o.sl){const xh=ts.logicalToCoordinate(k+o.days);if(xh!=null){ctx.fillStyle=S.vcDn;ctx.beginPath();ctx.arc(xh,ys,3,0,7);ctx.fill()}}
+ ctx.font='600 10.5px "JetBrains Mono", ui-monospace, monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=S.sheet;
+ const lab=(s,y,c)=>{ctx.strokeText(s,xe+5,y);ctx.fillStyle=c;ctx.fillText(s,xe+5,y)};
+ const gap=Math.abs(ys-ye)<12?(ys>ye?6:-6):0;   // keep the two labels apart when the stop is close
+ lab(`Entry ${e.toFixed(2)}`+(o?` → ${o.sl?'SL hit':fmtPct(o.r)}`:''),ye-gap,S.ppEntry);
+ lab(`SL ${sl.toFixed(2)} (${fmtPct((sl/e-1)*100)})`,ys+gap,S.vcDn);
+ ctx.restore();
+}
 function ppOut(k,last){return ppTrade(C[cur],k,last)}
 function ppStats(last){
  if(!S.PP)return null;let g=0,b=0,p=0,sum=0;
@@ -928,11 +963,13 @@ function ppStats(last){
 /* ---- chart labels (Low, BO, 52wH, Top, quarterly results): outlined, lightly tinted badges ---- */
 class Badges{
  constructor(){const self=this;this._view={zOrder:()=>'normal',renderer:()=>({draw:tg=>self._draw(tg)})}}
- attached(){} detached(){} updateAllViews(){} paneViews(){return [this._view]}
+ attached(p){S.repaint=p&&p.requestUpdate} detached(){} updateAllViews(){} paneViews(){return [this._view]}
  _draw(target){
   if(!chart||!S.cs||!S.markers)return;
   const rows=C[cur],ts=chart.timeScale(),last=S.lastI??rows.length-1,lastT=rows[last][0];
   target.useMediaCoordinateSpace(({context:ctx})=>{
+   ppLines(ctx,rows,ts,last);
+   txMarks(ctx,rows,ts,lastT);
    ctx.font='600 10.5px "JetBrains Mono", ui-monospace, monospace';ctx.textBaseline='middle';ctx.textAlign='center';
    const stack={};                                  // badges on the same bar and side stack instead of overlapping
    for(const m of S.markers){
@@ -1051,6 +1088,7 @@ function msPoint(x,y){
  el.addEventListener('pointerup',e=>{
   if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y)>5;down=null;
   if(moved)return;                                   // a drag pans the chart, it is not a point
+  if(TX.on){const pt=msPoint(...xy(e));if(pt)txPlace(pt,...xy(e));return}
   if(!MS.on){if(MS.a){MS.a=MS.b=MS.live=null;msDraw()}return}   // a click after measuring clears the box
   const pt=msPoint(...xy(e));if(!pt)return;
   if(!MS.a){MS.a=pt;MS.b=null;MS.live=null}
@@ -1131,7 +1169,7 @@ function select(s){
  const LV={rs_new_high:r.rs_hi_date?fmtD(r.rs_hi_date):'',near_high:r.pct_from_hi!=null?fmtPct(r.pct_from_hi):'',bo_volume:r.no_bo?'':r.bo_vol_x+'×',accumulation:r.updown_vol+'',market:LIVE?REGN[LIVE.regime]:''};
  $('#r-checks').innerHTML=(r.tier==='L'&&LIVE?LIVE.checks:CHK).map(([k,l])=>{const v=r.checks[k];if(r.tier==='L')vals[k]=LV[k]||'';const m=v===true?'<span class="m y">✓</span>':v===false?'<span class="m n">✗</span>':'<span class="m na">–</span>';return `<li>${m}<span>${l}</span><span class="val">${vals[k]||''}</span></li>`}).join('');
  $('#r-read').textContent=READ[s]||autoRead(r);
- renderMark();renderRm();renderRv();
+ renderMark();renderRm();renderRv();renderNotes();if(TX.on)txSet(false);
  if(prev&&prev!==s&&REV[prev]&&HIDEREV)list();
  $('#r-rs').innerHTML=rsStory(s).map(([k,v])=>`<li><span class="k">${k}</span><span>${v}</span></li>`).join('');
  const rows_=C[s],ND=notable(s);
@@ -1252,10 +1290,69 @@ Object.assign(REV,revLocalLoad());
  db.collection('reviewed').onSnapshot(snap=>{for(const k in REV)delete REV[k];snap.docs.forEach(d=>{const v=d.data();if(v&&v.stock)REV[v.stock]=v});list();renderRv()},
   ()=>{revDb=null;Object.assign(REV,revLocalLoad());list();renderRv()});
 })();
+/* ---- notes: free text per stock + text pinned to a date/price on the chart (db collection "notes", else this browser) ---- */
+function ntLocalLoad(){try{return JSON.parse(localStorage.getItem('winners-notes')||'{}')}catch(e){return {}}}
+function ntLocalSave(){try{localStorage.setItem('winners-notes',JSON.stringify(NOTES))}catch(e){}}
+function ntGet(s){return NOTES[s]||(NOTES[s]={stock:s,text:'',marks:[]})}
+async function ntSave(s){
+ const n=ntGet(s);n.at=new Date().toISOString();const st=$('#nt-st');
+ if(!ntDb){ntLocalSave();st.textContent='Saved in this browser';list();return}
+ st.textContent='Saving…';
+ try{hasNote(s)?await ntDb.collection('notes').doc(exKey(s)).set({stock:s,text:n.text||'',marks:n.marks||[],at:n.at}):await ntDb.collection('notes').doc(exKey(s)).delete();st.textContent='Saved'}
+ catch(e){st.textContent=`Not saved (${e&&e.code||'error'})`}
+ list();
+}
+function renderNotes(){
+ if(!cur)return;const n=ntGet(cur),ta=$('#nt-text');
+ if(document.activeElement!==ta)ta.value=n.text||'';
+ const ul=$('#nt-marks');ul.innerHTML='';
+ [...(n.marks||[])].sort((a,b)=>a.t.localeCompare(b.t)).forEach(m=>{const li=document.createElement('li'),d=document.createElement('b'),sp=document.createElement('span'),x=document.createElement('button');
+  d.className='mono';d.textContent=fmtD(m.t);sp.textContent=m.txt;x.textContent='✕';x.title='Delete this chart note';x.setAttribute('aria-label','Delete chart note '+m.txt);
+  x.onclick=()=>{n.marks=n.marks.filter(z=>z!==m);ntSave(cur);renderNotes();S.repaint&&S.repaint()};
+  li.append(d,sp,x);ul.append(li)});
+}
+$('#nt-text').addEventListener('input',e=>{const s=cur;ntGet(s).text=e.target.value;$('#nt-st').textContent='…';clearTimeout(ntTimer);ntTimer=setTimeout(()=>ntSave(s),800)});
+function txSet(on){
+ TX.on=on;if(on&&MS.on)msSet(false);
+ $('#tx-btn').setAttribute('aria-pressed',on);$('#chart').classList.toggle('measuring',on);
+ const h=$('#ms-hint');h.hidden=!on;if(on)h.textContent='Click where the note goes · Esc to cancel';
+ if(!on){$('#tx-in').hidden=true;TX.pt=null}
+}
+function txPlace(pt,x,y){
+ TX.pt=pt;const inp=$('#tx-in'),cw=$('#chart').clientWidth;
+ Object.assign(inp.style,{left:Math.max(4,Math.min(cw-250,x-10))+'px',top:Math.max(4,y-14)+'px'});
+ inp.value='';inp.hidden=false;$('#ms-hint').hidden=true;setTimeout(()=>inp.focus(),0);
+}
+$('#tx-in').addEventListener('keydown',e=>{
+ e.stopPropagation();
+ if(e.key==='Escape'){txSet(false);return}
+ if(e.key!=='Enter')return;
+ const v=e.target.value.trim(),pt=TX.pt;
+ if(v&&pt&&cur){const n=ntGet(cur);n.marks=(n.marks||[]).concat({t:C[cur][pt.i][0],p:+pt.price.toFixed(2),txt:v});ntSave(cur);renderNotes()}
+ txSet(false);S.repaint&&S.repaint();
+});
+$('#tx-btn').onclick=()=>txSet(!TX.on);
+function txMarks(ctx,rows,ts,lastT){   // chart notes: text with a dot at the pinned price; none past the replay cursor
+ const n=cur&&NOTES[cur];if(!n||!(n.marks||[]).length)return;
+ ctx.save();ctx.font='600 11.5px "JetBrains Mono", ui-monospace, monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';
+ for(const m of n.marks){if(m.t>lastT)continue;const x=ts.logicalToCoordinate(idxOf(rows,m.t)),y=S.cs.priceToCoordinate(m.p);if(x==null||y==null)continue;
+  ctx.fillStyle=S.ppEntry;ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(m.txt,x+6,y);ctx.fillStyle=S.txCol;ctx.fillText(m.txt,x+6,y)}
+ ctx.restore();
+}
+Object.assign(NOTES,ntLocalLoad());
+(async()=>{
+ const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+ ntDb=db;
+ db.collection('notes').onSnapshot(snap=>{const ta=$('#nt-text'),typing=document.activeElement===ta&&cur;const keep=typing?NOTES[cur]:null;
+   for(const k in NOTES)delete NOTES[k];snap.docs.forEach(d=>{const v=d.data();if(v&&v.stock)NOTES[v.stock]={stock:v.stock,text:v.text||'',marks:Array.isArray(v.marks)?v.marks:[],at:v.at}});
+   if(keep)NOTES[cur]=keep;list();renderNotes();S.repaint&&S.repaint()},
+  ()=>{ntDb=null;Object.assign(NOTES,ntLocalLoad());list();renderNotes()});
+})();
 function order(){return [...document.querySelectorAll('.pitem')].map(b=>b.dataset.s)}
 function step(d){const o=order(),k=o.indexOf(cur);select(o[(k+d+o.length)%o.length]);document.querySelector('.pitem[aria-current="true"]')?.scrollIntoView({block:'nearest'})}
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
-document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='[')step(-1);else if(e.key===']')step(1);else if(e.key==='m'||e.key==='M')msSet(!MS.on);else if(e.key==='Escape'&&(MS.on||MS.a))msSet(false)});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='[')step(-1);else if(e.key===']')step(1);else if(e.key==='m'||e.key==='M')msSet(!MS.on);else if(e.key==='t'||e.key==='T')txSet(!TX.on);else if(e.key==='Escape'&&(MS.on||MS.a))msSet(false);else if(e.key==='Escape'&&TX.on)txSet(false)});
 $('#ms-toggle').onclick=()=>msSet(!MS.on);
 new ResizeObserver(()=>msDraw()).observe($('#chart'));
 const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?.('change',draw);
