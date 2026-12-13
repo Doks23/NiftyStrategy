@@ -7,7 +7,7 @@ await p.evaluate(()=>{try{localStorage.clear()}catch(e){}});await p.reload();awa
 // the stock with the most PP VOL trades; focus = the latest trade at or before the cursor, until the next trade
 const PK=await p.evaluate(()=>Object.keys(C).filter(s=>document.querySelector(`.pitem[data-s="${s}"]`)).map(s=>[s,ppSignals(C[s],s).idx]).filter(x=>x[1].length>1&&x[1][1]-x[1][0]>1).sort((a,b)=>b[1].length-a[1].length)[0][0]);
 await p.evaluate(s=>{select(s);document.querySelector('.ws').scrollIntoView()},PK);await p.waitForTimeout(400);
-const focus=await p.evaluate(()=>{const k=S.PP.idx[0];legend(k);const a=S.ppFocus;legend(k+1);const b2=S.ppFocus;legend(k-1);return [a===k,b2===k,S.ppFocus]});
+const focus=await p.evaluate(()=>{const k=S.PP.idx[0];legend(k);const a=S.ppFocus;legend(k+1);const b2=S.ppFocus;legend(k-1);return [a===k,b2===null,S.ppFocus]});
 const line=await p.evaluate(()=>{const k=S.PP.idx[0];chart.timeScale().setVisibleLogicalRange({from:k-30,to:k+20});legend(k);return S.PP.tr[k].entry>0&&S.PP.tr[k].sl<S.PP.tr[k].entry});await p.waitForTimeout(300);
 await p.screenshot({path:process.argv[3],clip:{x:0,y:0,width:1440,height:1000}});
 // free-text notes

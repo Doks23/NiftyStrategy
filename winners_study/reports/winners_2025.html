@@ -341,7 +341,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <button data-ind="lbl" aria-pressed="true" title="Show or hide the key-date labels (Low, BO, 52wH, Top) and the pre-breakout range lines"><i style="background:transparent;border:1px solid var(--accent);height:8px;width:14px;border-radius:2px"></i>Labels</button>
           <button data-ind="qlb" aria-pressed="true" title="Show or hide the quarterly-result labels"><i style="background:var(--up);height:8px;width:3px"></i>Results</button>
           <button data-ind="nr" aria-pressed="true" title="NR7 + inside bar: the narrowest true range of the last 7 bars, inside the previous bar"><i style="background:#E040FB;height:8px"></i>NR7</button>
-          <button data-ind="pp" aria-pressed="true" title="PP VOL (your 1-minute pocket-pivot breakout): a diamond above each day the buy-stop filled before 10:00. Entry and SL lines show the trade at the cursor. Red if the entry day or any of the next 10 sessions closes below the entry, green if none does, grey while pending"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;width:8px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)"></i>PP</button>
+          <button data-ind="pp" aria-pressed="true" title="PP VOL (your 1-minute pocket-pivot breakout): a diamond above each day the buy-stop filled before 10:00. Entry and SL lines appear only while the cursor is on a PP VOL candle. Red if the entry day or any of the next 10 sessions closes below the entry, green if none does, grey while pending"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;width:8px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)"></i>PP</button>
         </div></div>
         <div class="indgrp"><span class="indlab">Index</span>
         <div class="seg ind" role="group" aria-label="Lines on the Smallcap 250 chart">
@@ -708,7 +708,7 @@ const fmtV=v=>v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed(2)+' L':v>=
 function legend(i){
  const rows=C[cur];if(i==null||i<0)return;const x=rows[i],p=i>0?rows[i-1]:null;
  const ch=p?(x[4]/p[4]-1)*100:0,col=ch>=0?'var(--good)':'var(--bad)';
- {let nf=null;if(S.PP)for(let j=S.PP.idx.length-1;j>=0;j--)if(S.PP.idx[j]<=i){nf=S.PP.idx[j];break}   // PP in play at the cursor: the latest one up to this bar
+ {const nf=S.PP&&S.PP.pp[i]?i:null;   // entry/SL lines only while the cursor is on a PP VOL candle
   if(nf!==S.ppFocus){S.ppFocus=nf;S.repaint&&S.repaint()}}
  const f=v=>v==null?'—':v.toFixed(2);
  $('#legend').innerHTML=`<span><b>${cur}</b> <span class="lb">· 1D · NSE</span></span>`+
@@ -933,11 +933,10 @@ function ppLive(rows,stock,win=250){   // live scan: PP VOL record over the last
  return {g,b,o,n:ks.length,avg:g+b?sum/(g+b):null,lp};
 }
 const ppTxt=o=>o?` (${o.win?'':'close < entry, '}${fmtPct(o.r)})`:'';
-/* entry and stop lines for one PP: the latest PP up to the bar under the cursor, else up to the current bar */
+/* entry and stop lines for the PP VOL candle under the cursor (none elsewhere) */
 function ppLines(ctx,rows,ts,last){
  if(!IND.pp||!S.PP)return;
- let k=S.ppFocus!=null&&S.ppFocus<=last?S.ppFocus:null;
- if(k==null){for(let j=S.PP.idx.length-1;j>=0;j--)if(S.PP.idx[j]<=last){k=S.PP.idx[j];break}}
+ const k=S.ppFocus!=null&&S.ppFocus<=last?S.ppFocus:null;
  if(k==null)return;
  const T=S.PP.tr[k],o=ppTrade(rows,k,last,T),end=o?k+o.days:Math.min(last,k+PPN),e=T.entry,sl=T.sl;
  const x0=ts.logicalToCoordinate(k),x1=ts.logicalToCoordinate(end),ye=S.cs.priceToCoordinate(e),ys=S.cs.priceToCoordinate(sl);
