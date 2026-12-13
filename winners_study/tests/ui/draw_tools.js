@@ -30,4 +30,12 @@ const kept=await p.evaluate(s=>NOTES[s].draws.map(m=>m.k),s0);
 await p.mouse.click(...await mid('box'));await p.waitForTimeout(150);const selBox=await p.evaluate(()=>DR.sel&&DR.sel.k);
 await p.keyboard.press('Delete');await p.waitForTimeout(200);
 const del=await p.evaluate(s=>NOTES[s].draws.map(m=>m.k),s0);
-console.log(JSON.stringify({errs,bxOn,lnOn,live,line,box,esc,sel,afterBtn,kept,selBox,del}));await b.close()})();
+// a text note: click its text, it is selected, Delete removes it
+await p.keyboard.press('t');await rect();await p.mouse.click(...at(0.45,0.35));await p.waitForTimeout(150);
+await p.keyboard.type('remove me');await p.keyboard.press('Enter');await p.waitForTimeout(300);
+const tq=await p.evaluate(()=>{const m=NOTES[cur].marks[0];return [chart.timeScale().logicalToCoordinate(idxOf(C[cur],m.t))+30,S.cs.priceToCoordinate(m.p)]});await rect();
+await p.mouse.click(r.x+tq[0],r.y+tq[1]);await p.waitForTimeout(150);
+const txSel=await p.evaluate(()=>!!DR.sel&&DR.sel.txt==='remove me'&&!document.getElementById('dr-del').hidden);
+await p.keyboard.press('Delete');await p.waitForTimeout(200);
+const txLeft=await p.evaluate(()=>NOTES[cur].marks.length);
+console.log(JSON.stringify({txSel,txLeft,errs,bxOn,lnOn,live,line,box,esc,sel,afterBtn,kept,selBox,del}));await b.close()})();
