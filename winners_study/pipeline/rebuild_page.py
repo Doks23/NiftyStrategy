@@ -8,7 +8,7 @@ It reads the current reports/winners_<year>.html, takes the embedded data blocks
 (A, C, READ, IDX, LIVE, REMOVED), fills them into pipeline/template.html and writes the
 report again, plus a body-only fragment for publishing.
 """
-import argparse, re
+import argparse, json, re
 from pathlib import Path
 from .common import ROOT, load_config
 
@@ -31,7 +31,9 @@ def main():
     for k, v in {"__YEAR__": str(y), "__PYEAR__": str(y - 1), "__IXLO_FROM__": cfg["index_low_window"][0],
                  "__IXLO_TO__": cfg["index_low_window"][1]}.items():
         t = t.replace(k, v)
-    assert "__DATA__" not in t and "__CHARTS__" not in t
+    ppv = ROOT / "inputs" / f"ppvol_{a.year}.json"          # PP VOL trades from pipeline/ppvol.py
+    t = t.replace("__PPV__", json.dumps(json.loads(ppv.read_text())["trades"] if ppv.exists() else {}, separators=(",", ":")), 1)
+    assert "__DATA__" not in t and "__CHARTS__" not in t and "__PPV__" not in t
     frag = Path(a.fragment) if a.fragment else cfg["cache"] / "page_fragment.html"
     frag.parent.mkdir(parents=True, exist_ok=True); frag.write_text(t)
     report.write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'

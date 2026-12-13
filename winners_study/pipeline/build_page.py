@@ -50,7 +50,9 @@ def run(cfg):
                  "__IXLO_TO__": cfg["index_low_window"][1],
                  "__IDX__": j(_index(cache)),
                  "__LIVE__": j(live_meta),
-                 "__REMOVED__": j([{"stock": x["Stock Name"], "reason": x["Reason"]} for _, x in read_exclusions(cfg).iterrows()])}.items():
+                 "__REMOVED__": j([{"stock": x["Stock Name"], "reason": x["Reason"]} for _, x in read_exclusions(cfg).iterrows()]),
+                 # PP VOL trades from pipeline/ppvol.py (1-minute algorithm)
+                 "__PPV__": j(json.loads(ppv.read_text())["trades"] if (ppv := ROOT / "inputs" / f"ppvol_{y}.json").exists() else {})}.items():
         t = t.replace(k, v)
     # fragment: page content only (the claude.ai Artifact host adds the document skeleton)
     (cache / "page_fragment.html").write_text(t)
