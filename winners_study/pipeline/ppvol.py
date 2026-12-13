@@ -37,9 +37,9 @@ from . import corp_actions
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 SPEC = dict(lookback=20, ema=50, ref_from=1, until=45, rvol1=1.0, vx1=1.5, need=3, ratio=0.90, vx2=2.0, rvol2=8.0,
             ext_sma=10, ext_pct=10.0, run_pct=6.0, run_on="level", prevlow_pct=1.0, limit_pct=0.15,
-            min_sl=1.5, max_sl=2.0, stop_to="trigger", open_vs_prev=True)
+            min_sl=1.5, max_sl=2.0, stop_to="trigger", open_vs_prev=True, gap_cap=0.05)
 # pp.py's own rules with the spec's thresholds: used only to cross-check the mechanics against pp.find_signal
-COMPAT = dict(SPEC, ext_pct=0, run_on="entry", limit_pct=0, stop_to="fill", open_vs_prev=False)
+COMPAT = dict(SPEC, gap_cap=None, ext_pct=0, run_on="entry", limit_pct=0, stop_to="fill", open_vs_prev=False)
 
 
 def hm(m):
@@ -99,6 +99,12 @@ def build(f, daily, events, P=SPEC):
         cover = r.v * ap_ / dd[d][5] if dd[d][5] else 1           # share of the day's volume in the 1-min bars
         if not 0.6 < cover < 1.05:
             flags.append((d, "volume", round(cover, 3)))
+    # an adjustment lasts: a factor seen on one day only (neither neighbour within 1%) is bad data, not a basis
+    ds = sorted(to_chart)
+    for i, d in enumerate(ds):
+        k = to_chart[d]
+        if k != 1.0 and k != pf[d] and not any(0 <= j < len(ds) and abs(np.log(to_chart[ds[j]] / k)) < 0.01 for j in (i - 1, i + 1)):
+            bad.add(d); flags.append((d, "one-day price factor", round(k, 4)))
     f = f[~f.date.isin(bad)].reset_index(drop=True)
     a_ = f.date.map(applied)
     for k in ("open", "high", "low", "close"):
@@ -109,7 +115,9 @@ def build(f, daily, events, P=SPEC):
     day_sum = f.groupby("date").volume.transform("sum")
     dvol = f.date.map(lambda d: dd[d][5] / pf[d])
     gap = (dvol - day_sum).clip(lower=0)
-    if P.get("gap_cap") is not None:                          # experiment: limit what the 09:15 bar can absorb
+    # volume the 1-min bars miss is mostly the pre-open auction (known at 09:15); a block deal later in the day
+    # would be look-ahead, so the 09:15 bar absorbs at most 5% of the day (changes 1 of 2,439 trades vs uncapped)
+    if P.get("gap_cap") is not None:
         gap = gap.clip(upper=dvol * P["gap_cap"])
     first_bar = f.groupby("date").cumcount() == 0
     f.loc[first_bar, "volume"] += gap[first_bar]

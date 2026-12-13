@@ -11,7 +11,8 @@ const js=await p.evaluate(names=>{const o={};for(const s of names){const rows=C[
 let bad=[],trades=0;for(const s of Object.keys(py)){trades+=py[s].length;const a=JSON.stringify(js[s]),b2=JSON.stringify(py[s]);
  if(a!==b2){const i=(js[s]||[]).findIndex((x,i)=>JSON.stringify(x)!==JSON.stringify(py[s][i]));bad.push([s,(js[s]||[])[i],py[s][i]])}}
 // a study chart with several trades, a decided one and a replay-pending one
-const pick=Object.keys(py).filter(s=>!/\(live\)/.test(s)&&A.some(r=>r.stock===s)).sort((x,y)=>py[y].length-py[x].length)[0];
+const study=await p.evaluate(()=>A.filter(r=>r.tier!=='L').map(r=>r.stock));
+const pick=Object.keys(py).filter(s=>study.includes(s)).sort((x,y)=>py[y].length-py[x].length)[0];
 await p.evaluate(s=>{select(s);document.querySelector('.ws').scrollIntoView()},pick);await p.waitForTimeout(400);
 const st=await p.evaluate(()=>({pp:S.markers.filter(m=>m.kind==='p').length,n:S.PP.idx.length,chip:document.getElementById('pp-chip').textContent,
  study:document.querySelector('[data-st="ppbo"]').textContent}));

@@ -149,11 +149,11 @@ def stop_uses_low_through_trigger_bar():
 def _basis(one_min_px, one_min_vol_x, daily_px, events):
     """Day D0 traded at raw 200 with raw volume 1000/bar; D1 (ex-date) traded at raw 100."""
     rows = []
-    for d, px, vx in ((D0, 200 * one_min_px, one_min_vol_x), (D1, 100.0, 1.0)):
+    for d, px, vx in (("2025-01-08", 200 * one_min_px, one_min_vol_x), (D0, 200 * one_min_px, one_min_vol_x), (D1, 100.0, 1.0)):
         for b in session(d, [(0, px, px, px, px, 1000 * vx)]):
             rows.append(b[:5] + (1000 * vx,))
     f = pd.DataFrame(rows, columns=["ts", "open", "high", "low", "close", "volume"])
-    daily = [[D0, 200 * daily_px, 200 * daily_px, 200 * daily_px, 200 * daily_px, 375_000], [D1, 100, 100, 100, 100, 375_000]]
+    daily = [["2025-01-08"] + [200 * daily_px] * 4 + [375_000], [D0, 200 * daily_px, 200 * daily_px, 200 * daily_px, 200 * daily_px, 375_000], [D1, 100, 100, 100, 100, 375_000]]
     g, pf = E.build(f, daily, events, E.SPEC)
     d0 = g[g.date == D0]
     return float(d0.open.iloc[0]), float(d0.volume.iloc[5]), g.attrs["to_chart"][D0], g.attrs["basis_flags"]
