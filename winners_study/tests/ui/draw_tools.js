@@ -17,8 +17,17 @@ const box=await p.evaluate(()=>{const d=NOTES[cur].draws;return {n:d.length,k:d[
 await p.screenshot({path:process.argv[3],clip:{x:0,y:0,width:1440,height:1000}});
 // Esc cancels a half-drawn line and leaves nothing behind
 await p.keyboard.press('l');await p.mouse.click(...at(0.4,0.5));await p.keyboard.press('Escape');const esc=await p.evaluate(()=>({mode:DR.mode,n:NOTES[cur].draws.length}));
+// remove on the chart: click the line, then "✕ Remove"
+const mid=async k=>{const q=await p.evaluate(k=>{const m=NOTES[cur].draws.find(z=>z.k===k),[x1,y1,x2,y2]=drXY(m);return [(x1+x2)/2,(y1+y2)/2]},k);await rect();return [r.x+q[0],r.y+q[1]]};
+await p.mouse.click(...await mid('line'));await p.waitForTimeout(150);
+const sel=await p.evaluate(()=>({k:DR.sel&&DR.sel.k,btn:!document.getElementById('dr-del').hidden}));
+await p.click('#dr-del');await p.waitForTimeout(200);
+const afterBtn=await p.evaluate(()=>({ks:NOTES[cur].draws.map(m=>m.k),btn:!document.getElementById('dr-del').hidden,sel:DR.sel}));
 const s0=await p.evaluate(()=>cur);await p.reload();await p.waitForTimeout(1800);
-const kept=await p.evaluate(s=>{select(s);return NOTES[s].draws.map(m=>m.k)},s0);
-await p.evaluate(()=>[...document.querySelectorAll('#nt-marks button')].find(x=>/Delete Line/.test(x.getAttribute('aria-label')))?.click());await p.waitForTimeout(200);
+await p.evaluate(s=>{select(s);document.querySelector('.ws').scrollIntoView()},s0);await p.waitForTimeout(300);
+const kept=await p.evaluate(s=>NOTES[s].draws.map(m=>m.k),s0);
+// click inside the box, press Delete
+await p.mouse.click(...await mid('box'));await p.waitForTimeout(150);const selBox=await p.evaluate(()=>DR.sel&&DR.sel.k);
+await p.keyboard.press('Delete');await p.waitForTimeout(200);
 const del=await p.evaluate(s=>NOTES[s].draws.map(m=>m.k),s0);
-console.log(JSON.stringify({errs,bxOn,lnOn,live,line,box,esc,kept,del}));await b.close()})();
+console.log(JSON.stringify({errs,bxOn,lnOn,live,line,box,esc,sel,afterBtn,kept,selBox,del}));await b.close()})();
