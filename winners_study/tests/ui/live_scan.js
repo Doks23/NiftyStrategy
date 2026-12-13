@@ -12,8 +12,8 @@ const thesisBefore=await p.$eval('#thesis',e=>e.textContent.slice(0,40));
 const rows=await p.$$eval('.liverow',r=>r.length);
 const first=await p.$eval('.liverow',r=>r.dataset.s);
 // PP columns: the table cell agrees with ppTrade on that stock's latest PP
-const pp=await p.evaluate(()=>{const tr=document.querySelector('.liverow'),c=tr.querySelectorAll('td'),s=tr.dataset.s,P=ppLive(C[s]);
- return {hdr:[...document.querySelectorAll('#live-table th')].slice(-2).map(x=>x.textContent),cell:c[c.length-1].textContent,want:P.lp?(!P.lp.t?'OPEN':P.lp.t.sl?'SL HIT':P.lp.t.win?'GREEN':'RED'):'—',
+const pp=await p.evaluate(()=>{const tr=document.querySelector('.liverow'),c=tr.querySelectorAll('td'),s=tr.dataset.s,P=ppLive(C[s],s);
+ return {hdr:[...document.querySelectorAll('#live-table th')].slice(-2).map(x=>x.textContent),cell:c[c.length-1].textContent,want:P.lp?(!P.lp.t?'OPEN':P.lp.t.win?'GREEN':'RED'):'—',
   rec:c[c.length-2].textContent,g:P.g,meta:document.getElementById('live-meta').textContent}});
 await p.click('.liverow');await p.waitForTimeout(500);
 const st=await p.evaluate(()=>({tab:location.hash,grp:GROUP,cur,list:document.querySelectorAll('.pitem').length,ret:document.getElementById('c-ret').textContent,

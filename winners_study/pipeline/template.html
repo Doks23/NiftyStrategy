@@ -4,6 +4,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
 <style>
+.dr-del{position:absolute;z-index:6;font:600 11px var(--f-mono);padding:2px 8px;border:1px solid var(--down);border-radius:4px;background:var(--paper);color:var(--down);cursor:pointer}
+.tx-in{position:absolute;z-index:5;width:240px;font:12px var(--f-mono);padding:4px 7px;border:1px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--ink)}
+#nt-text{width:100%;box-sizing:border-box;font:13px/1.45 inherit;font-family:inherit;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);resize:vertical}
+.nt-marks{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px}.nt-marks li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid var(--rule)}.nt-marks li span{flex:1}.nt-marks button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}.nt-marks button:hover{color:var(--bad)}
+.pitem .ntt{color:var(--accent);margin-left:4px}
+
 .tdpp{white-space:nowrap;font-size:11.5px;text-align:left!important;line-height:1.35}.tdpp .muted{font-size:11px}.ppst{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:3px;border:1px solid currentColor}.ppst.open{color:var(--accent)}.ppst.g{color:var(--good)}.ppst.r{color:var(--bad)}
 /* Layout: a research notebook — thesis strip, then the five-stage pattern, then a stock-by-stock chart bench with a facts rail. */
 :root{
@@ -334,7 +340,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <button data-ind="lbl" aria-pressed="true" title="Show or hide the key-date labels (Low, BO, 52wH, Top) and the pre-breakout range lines"><i style="background:transparent;border:1px solid var(--accent);height:8px;width:14px;border-radius:2px"></i>Labels</button>
           <button data-ind="qlb" aria-pressed="true" title="Show or hide the quarterly-result labels"><i style="background:var(--up);height:8px;width:3px"></i>Results</button>
           <button data-ind="nr" aria-pressed="true" title="NR7 + inside bar: the narrowest true range of the last 7 bars, inside the previous bar"><i style="background:#E040FB;height:8px"></i>NR7</button>
-          <button data-ind="pp" aria-pressed="true" title="Pocket pivot (PP VOL): green candle (close above open and above the previous close) on volume at least as high as every down-day volume of the prior 10 sessions. Small diamond above the bar = entry at that close, stop at that candle's low. Red if any of the next 10 sessions trades below the low (SL hit); otherwise green if the close 10 sessions later is higher, red if not. Grey while pending"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;width:8px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)"></i>PP</button>
+          <button data-ind="pp" aria-pressed="true" title="PP VOL (your 1-minute pocket-pivot breakout): a diamond above each day the buy-stop filled before 10:00. Entry and SL lines appear only while the cursor is on a PP VOL candle. Red if the entry day or any of the next 10 sessions closes below the entry, green if none does, grey while pending"><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);height:8px;width:8px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)"></i>PP</button>
         </div></div>
         <div class="indgrp"><span class="indlab">Index</span>
         <div class="seg ind" role="group" aria-label="Lines on the Smallcap 250 chart">
@@ -348,6 +354,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <button id="v-full" aria-pressed="false">Whole move</button>
         </div>
         <button class="ms-btn" id="ms-toggle" aria-pressed="false" title="Measure the % move between two points (M)">↕ Measure %</button>
+        <button class="ms-btn" id="tx-btn" type="button" aria-pressed="false" title="Write a note on the chart: click a point, type, press Enter (T)">T Text</button>
+        <button class="ms-btn" id="ln-btn" type="button" aria-pressed="false" title="Draw a line: click the start, then the end. Labelled with the % move and the number of bars (L)">╱ Line</button>
+        <button class="ms-btn" id="bx-btn" type="button" aria-pressed="false" title="Draw a box: click one corner, then the opposite corner (B)">▭ Box</button>
         <button class="ms-btn" id="vc-btn" type="button" aria-pressed="false" title="Volume candles: each candle's width shows its volume against the 50-day average. Hides the volume and index panes; the market regime strip stays at the foot of the chart.">▮ Volume candles</button>
         <button class="ms-btn" id="pr-btn" type="button" title="Save this chart as a print-ready PDF (A4 landscape)">⎙ Print</button><span class="pr-msg" id="pr-msg" aria-live="polite"></span>
         <button class="rp-main" id="rp-toggle" aria-pressed="false">▶ Replay</button>
@@ -377,7 +386,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </aside>
       <div class="ws-chart">
         <div class="legend-ohlc" id="legend"></div>
-        <div class="ms-box" id="ms-box" hidden></div><div class="ms-lab" id="ms-lab" hidden></div><div class="ms-hint" id="ms-hint" hidden></div>
+        <div class="ms-box" id="ms-box" hidden></div><div class="ms-lab" id="ms-lab" hidden></div><div class="ms-hint" id="ms-hint" hidden></div><button class="dr-del" id="dr-del" type="button" hidden title="Remove (Delete)">✕ Remove</button><input class="tx-in" id="tx-in" maxlength="120" placeholder="Note · Enter to save, Esc to cancel" hidden>
         <div id="chart"></div>
       </div>
     </div>
@@ -396,6 +405,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="exbox" id="exbox"></div>
     </div>
     <div class="panel"><h3>Read</h3><p class="read" id="r-read"></p></div>
+    <div class="panel nt"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>My notes</h3><span class="muted nt-st" id="nt-st" aria-live="polite"></span></div>
+      <textarea id="nt-text" rows="4" maxlength="4000" placeholder="Your notes on this stock: entry plan, what you saw, what to watch. Saves as you type."></textarea>
+      <ul class="nt-marks" id="nt-marks"></ul>
+      <p class="note">Use <b>T Text</b> on the chart (or press T) to pin a note to a date and price. Notes are saved with this page.</p></div>
     <div class="panel"><h3>Quarterly results (YoY)</h3><div class="tbl-wrap"><table id="r-earn"></table></div><p class="note">Result = the board-meeting date filed on NSE; “~” marks an estimate (SEBI deadline: quarter end + 45 days, +60 for March) where NSE has no record. Day = the stock's move on the result day or the next session (whichever traded more), with volume vs its 50-day average. “TA” = loss → profit. During replay, quarters not yet reported are faded.</p></div>
   </div>
   <div class="info2">
@@ -516,9 +529,12 @@ const REG=(()=>{const c=IDX.map(x=>x[4]),e10=ema(c,10),e20=ema(c,20);
   st.push(s);since.push(sn)}
  return {e10,e20,st,since,chg};})();
 function regAt(d){let k=IDXI.get(d);if(k==null){k=-1;for(let j=0;j<IDX.length&&IDX[j][0]<=d;j++)k=j}return k<0?null:{s:REG.st[k],since:REG.since[k]}}
-const EX_REASONS=['Illiquid / hard to replicate','Takeover or corporate event','Price-only move (no earnings support)','Operator-style move','Bad data or wrong symbol','Other'];
+const EX_REASONS=['Not classified as PPVOL setup','Not a clean move','Illiquid / hard to replicate','Takeover or corporate event','Price-only move (no earnings support)','Operator-style move','Bad data or wrong symbol','Other'];
 let SHOWRM=false;   // watchlist: show removed stocks (struck through) for undo
 const REV={};let HIDEREV=false,revDb=null;   // stocks flagged as reviewed
+const NOTES={};let ntDb=null,ntTimer=null;const TX={on:false,pt:null};   // notes per stock, chart text tool
+const DR={mode:null,a:null,live:null,sel:null};   // line / box drawing tool; sel = drawing picked on the chart
+function hasNote(s){const n=NOTES[s];return !!(n&&((n.text||'').trim()||(n.marks||[]).length||(n.draws||[]).length))}
 const exKey=s=>s.replace(/[^A-Za-z0-9_\-~:@]/g,c=>'+'+c.charCodeAt(0).toString(16));   // GVT&D -> GVT+26D
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let exDb=null,exMode='local';
@@ -560,7 +576,7 @@ function renderSummary(){
  const ST={dd:fmtPct(-M(r=>r.drawdown_into_low)),hl:`${cnt('higher_low',g)} of ${has('higher_low',g)}`,liqfail:`${g.filter(r=>r.median_turnover_cr<1).length} of ${n}`,
   rs:'+'+Math.round(M(r=>r.rs_gain_low_to_bo)),bo:`${cnt('bo_volume',g)} of ${n}`,ud:`${cnt('accumulation',g)} of ${n}`,days:Math.round(M(r=>r.days_low_to_bo)),
   gain:fmtPct(M(r=>r.gained_before_bo)),nh:`${nhN} of ${n}`,nhvol:(+M(r=>r.nh_vol_x)).toFixed(1),trend:`${cnt('nh_trend',g)} of ${nhN}`,earn:`${g.filter(r=>r.earn_type!=='Weak / none').length} of ${n}`,boq:`${g.filter(r=>r.bo_after_result).length} of ${n}`,ppbo:(()=>{const q=g.filter(r=>C[r.stock]).map(r=>ppSummary(C[r.stock],r)),w=q.filter(x=>x.pre),gr=w.filter(x=>x.pre.o&&x.pre.o.win).length,ob=q.filter(x=>x.onBo),og=ob.filter(x=>x.onBo.o&&x.onBo.o.win).length,G=q.reduce((a,x)=>a+x.g,0),B=q.reduce((a,x)=>a+x.b,0);
-   return `the breakout day was itself a pocket pivot in ${ob.length} of ${n} (${og} green), and ${w.length} of ${n} gave an earlier PP within the ${PPN} sessions before it (${gr} green). Across every PP on these charts, ${G} were green and ${B} red (${G+B?Math.round(G/(G+B)*100):0}% green).`})(),rgbo:(c=>`${c.G} of ${n} broke out with the Smallcap 250 in an uptrend, ${c.A} in a mixed market and ${c.R} in a downtrend. A downtrend breakout is an early leader, but it needs more confirmation.`)(regCount(g,'bo_date'))};
+   return `the breakout day was itself a PP VOL trade in ${ob.length} of ${n} (${og} green), and ${w.length} of ${n} gave an earlier PP VOL trade within the ${PPN} sessions before it (${gr} green). Across every PP VOL trade on these charts, ${G} were green and ${B} red (${G+B?Math.round(G/(G+B)*100):0}% green).`})(),rgbo:(c=>`${c.G} of ${n} broke out with the Smallcap 250 in an uptrend, ${c.A} in a mixed market and ${c.R} in a downtrend. A downtrend breakout is an early leader, but it needs more confirmation.`)(regCount(g,'bo_date'))};
  document.querySelectorAll('[data-st]').forEach(e=>e.textContent=ST[e.dataset.st]);
  const lbl={'1':`200%+ · ${A.filter(r=>r.tier===1).length}`,'2':`100–200% · ${A.filter(r=>r.tier===2).length}`,'all':`All · ${A.filter(r=>r.tier!=='L').length}`,'L':`Live scan · ${A.filter(r=>r.tier==='L').length}`};
  const lb=document.querySelector('[data-group="L"]');if(lb)lb.hidden=!LIVE;
@@ -570,13 +586,13 @@ function renderLive(){
  const sec=$('#live-sec');$('#tab-live-link').hidden=!LIVE;if(!LIVE){sec.hidden=true;return}sec.hidden=false;
  const L=A.filter(r=>r.tier==='L'&&!EX[r.stock]);
  $('#live-min').textContent=LIVE.min_turnover_cr;
- $('#live-meta').innerHTML=`As of <b>${fmtD(LIVE.as_of)}</b>. Market regime now: <b style="color:var(${REGV[LIVE.regime]})">${REGN[LIVE.regime]}</b> since ${fmtD(LIVE.regime_since)}. Scanned ${LIVE.universe.toLocaleString('en-IN')} NSE equities: ${LIVE.liquid} liquid, ${LIVE.tagged} with a stage tag; the top ${L.length} by score are listed.`+(n=>n?` <b>${n}</b> ${n>1?'have':'has'} an open pocket pivot (stop not hit, under ${PPN} sessions old).`:'')(L.filter(r=>{const P=C[r.stock]&&ppLive(C[r.stock]);return P&&P.lp&&!P.lp.t}).length);
+ $('#live-meta').innerHTML=`As of <b>${fmtD(LIVE.as_of)}</b>. Market regime now: <b style="color:var(${REGV[LIVE.regime]})">${REGN[LIVE.regime]}</b> since ${fmtD(LIVE.regime_since)}. Scanned ${LIVE.universe.toLocaleString('en-IN')} NSE equities: ${LIVE.liquid} liquid, ${LIVE.tagged} with a stage tag; the top ${L.length} by score are listed.`+(n=>n?` <b>${n}</b> ${n>1?'have':'has'} an open PP VOL trade (no close below entry yet, under ${PPN} sessions old).`:'')(L.filter(r=>{const P=C[r.stock]&&ppLive(C[r.stock],r.stock);return P&&P.lp&&!P.lp.t}).length);
  const tag=x=>`<span class="ltag t-${x[0]}">${x}</span>`;
- $('#live-table').innerHTML='<tr><th>Stock</th><th>Stage</th><th>Score</th><th>From 52w high</th><th>RS 52w high</th><th>Turnover</th><th>Earnings</th><th>Latest result</th><th title="Pocket pivots in the last ~250 sessions. Stop at the PP candle low: RED if hit within 10 sessions, else the close 10 sessions later decides">PP 1y (SL)</th><th title="Latest pocket pivot: OPEN = stop not hit and fewer than 10 sessions old (entry still live)">Last PP</th></tr>'+L.map(r=>{
+ $('#live-table').innerHTML='<tr><th>Stock</th><th>Stage</th><th>Score</th><th>From 52w high</th><th>RS 52w high</th><th>Turnover</th><th>Earnings</th><th>Latest result</th><th title="PP VOL trades (1-minute algorithm) in the last ~250 sessions. Stop at the red if the entry day or any of the next 10 sessions closes below the entry">PP VOL 1y</th><th title="Latest PP VOL trade: OPEN = no close below entry yet and fewer than 10 sessions old">Last PP</th></tr>'+L.map(r=>{
   const q=[...(r.earnings||[])].filter(e=>e.rd<=r.as_of).pop();
-  const P=C[r.stock]?ppLive(C[r.stock]):null,lp=P&&P.lp;
+  const P=C[r.stock]?ppLive(C[r.stock],r.stock):null,lp=P&&P.lp;
   const ppc=!P||!P.n?'<td>—</td>':`<td class="tdpp"><b class="pos">${P.g}G</b> / <b class="neg">${P.b}R</b>${P.o?` / ${P.o} open`:''}<br><span class="muted">${P.g+P.b?Math.round(P.g/(P.g+P.b)*100)+'% green':''}${P.avg!=null?' · avg '+fmtPct(P.avg):''}</span></td>`;
-  const lpc=!lp?'<td>—</td>':!lp.t?`<td class="tdpp"><span class="ppst open">OPEN</span> ${fmtD(lp.date)}<br><span class="muted">${lp.entry.toFixed(1)} · SL ${lp.sl.toFixed(1)} (${fmtPct(lp.risk)})<br>now ${fmtPct(lp.now)} · day ${lp.ago}/${PPN}</span></td>`:`<td class="tdpp"><span class="ppst ${lp.t.win?'g':'r'}">${lp.t.sl?'SL HIT':lp.t.win?'GREEN':'RED'}</span> ${fmtD(lp.date)}<br><span class="muted">${fmtPct(lp.t.r)}${lp.t.sl?` on ${fmtD(lp.t.exit)}`:` after ${PPN} sessions`}<br>${lp.ago} session${lp.ago===1?'':'s'} ago</span></td>`;
+  const lpc=!lp?'<td>—</td>':!lp.t?`<td class="tdpp"><span class="ppst open">OPEN</span> ${fmtD(lp.date)}<br><span class="muted">${lp.entry.toFixed(1)} @${lp.fill} · SL ${lp.sl.toFixed(1)} (${fmtPct(lp.risk)})<br>now ${fmtPct(lp.now)} · day ${lp.ago}/${PPN}</span></td>`:`<td class="tdpp"><span class="ppst ${lp.t.win?'g':'r'}">${lp.t.win?'GREEN':'RED'}</span> ${fmtD(lp.date)}<br><span class="muted">${fmtPct(lp.t.r)}${lp.t.win?` after ${PPN} sessions`:` close on ${fmtD(lp.t.exit)}`}<br>${lp.ago} session${lp.ago===1?'':'s'} ago</span></td>`;
   return `<tr class="liverow" tabindex="0" data-s="${esc(r.stock)}"><td><button class="linkbtn">${esc(r.stock)}</button></td><td class="tdwrap">${r.tags.map(tag).join(' ')}</td><td>${r.score}/9</td><td class="${r.pct_from_hi>=-5?'pos':''}">${fmtPct(r.pct_from_hi)}</td><td>${r.rs_hi_date?fmtD(r.rs_hi_date):'—'}</td><td>₹${Math.round(r.median_turnover_cr)} cr</td><td>${r.earn_type}</td><td>${q?`${q.est?'~':''}${q.q}: ${q.np_yoy==null?'—':q.np_yoy===999?'TA':fmtPct(q.np_yoy)}${q.react!=null?` · day ${fmtPct(q.react)}`:''}`:'—'}</td>${ppc}${lpc}</tr>`}).join('');
  document.querySelectorAll('.liverow').forEach(tr=>{const go=()=>{showTab('charts');setGroup('L');select(tr.dataset.s);document.getElementById('bench-sec').scrollIntoView({behavior:'smooth'})};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
 }
@@ -594,7 +610,7 @@ const READ=__READ__;
 let sortKey='ret',cur=null;
 function list(){
  const rows=[...GAall()].filter(r=>(SHOWRM||!EX[r.stock]||r.stock===cur)&&(!HIDEREV||!REV[r.stock]||r.stock===cur)).sort((a,b)=>(!!EX[a.stock]-!!EX[b.stock])||(sortKey==='ret'?b.calc_return-a.calc_return:sortKey==='score'?(b.score-a.score||b.calc_return-a.calc_return):a.low_date.localeCompare(b.low_date)));
- $('#plist').innerHTML=rows.map(r=>`<button class="pitem${EX[r.stock]?' ex':''}${REV[r.stock]?' rv':''}" role="listitem" data-s="${r.stock}" aria-current="${r.stock===cur}" title="${EX[r.stock]?'Removed from the study':''}"><span>${r.stock}${GROUP==='all'&&r.tier===2?'<small class="t2">T2</small>':''}${EX[r.stock]?'<small class="t2">✕</small>':''}${REV[r.stock]?'<small class="rvt">✓</small>':''}</span><span class="r">${sortKey==='score'?r.score+'/9':sortKey==='low'?fmtD(r.low_date):fmtPct(r.calc_return)}</span></button>`).join('');
+ $('#plist').innerHTML=rows.map(r=>`<button class="pitem${EX[r.stock]?' ex':''}${REV[r.stock]?' rv':''}" role="listitem" data-s="${r.stock}" aria-current="${r.stock===cur}" title="${EX[r.stock]?'Removed from the study':''}"><span>${r.stock}${GROUP==='all'&&r.tier===2?'<small class="t2">T2</small>':''}${EX[r.stock]?'<small class="t2">✕</small>':''}${REV[r.stock]?'<small class="rvt">✓</small>':''}${hasNote(r.stock)?'<small class="ntt" title="Has notes">✎</small>':''}</span><span class="r">${sortKey==='score'?r.score+'/9':sortKey==='low'?fmtD(r.low_date):fmtPct(r.calc_return)}</span></button>`).join('');
  document.querySelectorAll('.pitem').forEach(b=>b.onclick=()=>select(b.dataset.s));
  const nRm=GAall().filter(r=>EX[r.stock]).length,f=$('#wl-rm');
  f.hidden=!nRm;f.textContent=SHOWRM?`Hide removed (${nRm})`:`Show removed (${nRm})`;f.onclick=()=>{SHOWRM=!SHOWRM;list()};
@@ -694,12 +710,14 @@ const fmtV=v=>v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed(2)+' L':v>=
 function legend(i){
  const rows=C[cur];if(i==null||i<0)return;const x=rows[i],p=i>0?rows[i-1]:null;
  const ch=p?(x[4]/p[4]-1)*100:0,col=ch>=0?'var(--good)':'var(--bad)';
+ {const nf=S.PP&&S.PP.pp[i]?i:null;   // entry/SL lines only while the cursor is on a PP VOL candle
+  if(nf!==S.ppFocus){S.ppFocus=nf;S.repaint&&S.repaint()}}
  const f=v=>v==null?'—':v.toFixed(2);
  $('#legend').innerHTML=`<span><b>${cur}</b> <span class="lb">· 1D · NSE</span></span>`+
   `<span><span class="lb">O</span> <b style="color:${col}">${f(x[1])}</b></span><span><span class="lb">H</span> <b style="color:${col}">${f(x[2])}</b></span><span><span class="lb">L</span> <b style="color:${col}">${f(x[3])}</b></span><span><span class="lb">C</span> <b style="color:${col}">${f(x[4])}</b> <span style="color:${col}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></span>`+
   `<span><span class="lb">Vol</span> <b>${fmtV(x[5])}</b>${x[8]?` <span class="lb">(${(x[5]/x[8]).toFixed(1)}× avg)</span>`:''}</span>`+
   (S.SIG&&IND.mb&&S.SIG.mb[i]?`<span style="color:#2196F3;font-weight:600">Momentum burst</span>`:S.SIG&&IND.nr&&S.SIG.nr[i]?`<span style="color:#E040FB;font-weight:600">NR7 + inside bar</span>`:'')+
-  (S.PP&&IND.pp&&S.PP.pp[i]?(o=>`<span style="font-weight:600;color:${o?(o.win?'var(--good)':'var(--bad)'):'var(--muted)'}">PP VOL · entry ${f(x[4])} · SL ${f(x[3])} → ${o?(o.sl?`SL hit ${fmtD(o.exit)}, ${o.days} session${o.days>1?'s':''} later, ${fmtPct(o.r)} (RED)`:`${fmtPct(o.r)} after ${PPN} sessions (${o.win?'GREEN':'RED'})`):`pending (SL not hit, ${PPN} sessions not yet passed)`}</span>`)(ppOut(i,S.lastI??rows.length-1)):'')+
+  (S.PP&&IND.pp&&S.PP.pp[i]?((o,T)=>`<span style="font-weight:600;color:${o?(o.win?'var(--good)':'var(--bad)'):'var(--muted)'}">PP VOL · PP1 ${T.pp1} · trigger ${T.trig} (#${T.n}) · fill ${T.fill} · entry ${f(T.entry)} · SL ${f(T.sl)} (${fmtPct((T.sl/T.entry-1)*100)}) → ${o?(o.win?`all closes ≥ entry, ${fmtPct(o.r)} after ${PPN} sessions (GREEN)`:`${o.days?`close ${o.days} session${o.days>1?'s':''} later`:'closed the day'} below entry, ${fmtPct(o.r)} (RED)`):`pending (no close below entry yet)`}${o&&o.slHit?' · SL touched':''}</span>`)(ppOut(i,S.lastI??rows.length-1),S.PP.tr[i]):'')+
   (IND.e10&&S.E10?`<span style="color:var(--ema10)">EMA10 ${f(S.E10[i])}</span>`:'')+(IND.e20&&S.E20?`<span style="color:var(--ema20)">EMA20 ${f(S.E20[i])}</span>`:'')+
   (IND.m50?`<span style="color:var(--ma50)">50 ${f(x[6])}</span>`:'')+(IND.m200?`<span style="color:var(--ma200)">200 ${f(x[7])}</span>`:'')+
   (x[IXCH]!=null?`<span><span class="lb">SC250</span> <b style="color:${x[IXCH]>=0?'var(--good)':'var(--bad)'}">${fmtPct(x[IXCH])}</b></span><span><span class="lb">Excess</span> <b>${fmtPct(ch-x[IXCH])}</b></span>`:'')+
@@ -736,12 +754,12 @@ function draw(){
  S.ixMk=L.createSeriesMarkers(S.ix,[]);
  S.hideVol=HV;S.hideIx=HX;
  S.rgMk=HX?L.createSeriesMarkers(S.rg,[]):null;   // index pane hidden: regime strip + markers at the foot of the price pane
- S.SIG=barSignals(rows);S.PP=ppSignals(rows);
+ S.SIG=barSignals(rows);S.PP=ppSignals(rows,cur);
  S.markers=[].concat(S.PP.idx.map(k=>({kind:'p',k,time:rows[k][0],position:'aboveBar'})),S.markers);
  S.ribUp=(c=>/^#[0-9a-f]{6}$/i.test(c)?c+'2e':c)(css('--up'));S.ribDn=(c=>/^#[0-9a-f]{6}$/i.test(c)?c+'2e':c)(css('--down'));
  S.cs.attachPrimitive(new Ribbon());
  S.sheet=bg;
- S.vcUp=css('--up');S.vcDn=css('--down');S.ppGrey=css('--muted');
+ S.vcUp=css('--up');S.vcDn=css('--down');S.ppGrey=css('--muted');S.ppEntry=css('--accent');S.txCol=css('--ink');
  if(VC)S.cs.attachPrimitive(new VolCandles());
  S.cs.attachPrimitive(new Badges());   // after the candles so labels sit on top; normal layer so Print captures them
  try{S.rg.priceScale().applyOptions({scaleMargins:{top:HX?0.955:0.93,bottom:0},visible:false});S.ix.priceScale().applyOptions({scaleMargins:{top:0.06,bottom:0.12}});
@@ -879,44 +897,65 @@ function barSignals(rows){
    nr[k]=narrow&&h<=rows[k-1][2]&&l>=rows[k-1][3]}}
  return {mb,nr};
 }
-/* ---- PP VOL (pocket pivot), as in the VCP-Tightness Pine script:
-   green day = close > open and close > previous close; for each of the prior 10 sessions that is a down day
-   (not close > open and not close > its previous close), today's volume must be >= that day's volume.
-   Trade: entry at the PP close, stop at the PP candle's low. RED as soon as any of the next 10 sessions trades
-   below that low (exit at the low, or at the open if it gaps under). Otherwise the close 10 sessions later
-   decides: GREEN if higher than the entry, RED if not.
-   Never looks past the replay cursor: no stop yet and fewer than 10 sessions after the PP = pending. */
+/* ---- PP VOL: the owner's 1-minute pocket-pivot breakout. Trades are computed in Python from 1-min bars
+   (pipeline/ppvol.py) and embedded as PPV: one record per filled day with PP1 / trigger / fill times, entry and
+   stop. Outcome, judged on daily closes: RED as soon as the close of the entry day or of any of the next 10
+   sessions is below the entry; GREEN if none is. Never looks past the replay cursor: not yet red and fewer than
+   10 sessions after the entry = pending. Whether the stop was touched is shown as information only. */
+const PPV=__PPV__;
 const PPN=10;
-function ppTrade(rows,k,last){
- const e=rows[k][4],sl=rows[k][3];
- for(let j=k+1;j<=Math.min(k+PPN,last);j++)if(rows[j][3]<sl){const x=Math.min(rows[j][1],sl);return {r:(x/e-1)*100,win:false,sl:true,exit:rows[j][0],days:j-k}}
- if(k+PPN>last)return null;
- const r=(rows[k+PPN][4]/e-1)*100;return {r,win:r>0,sl:false,exit:rows[k+PPN][0],days:PPN};
+const ppKey=s=>String(s||'').replace(/ \(live\)$/,'');
+function ppSignals(rows,stock){
+ const T=PPV[ppKey(stock)]||[],by={};T.forEach(x=>by[x.d]=x);
+ const n=rows.length,pp=new Array(n).fill(false),tr=new Array(n).fill(null),idx=[];
+ for(let k=0;k<n;k++){const x=by[rows[k][0]];if(x){pp[k]=true;tr[k]=x;idx.push(k)}}
+ return {pp,idx,tr};
 }
-function ppSummary(rows,r){   // whole-history PP entries for one stock, plus the PP nearest before/at the breakout
- const {idx,pp}=ppSignals(rows),last=rows.length-1;let g=0,b=0,p=0,pre=null;
+function ppTrade(rows,k,last,t){
+ if(!t)return null;const e=t.entry;
+ let slHit=!!t.sl_day&&k<=last;
+ for(let j=k+1;j<=Math.min(k+PPN,last);j++)if(rows[j][3]<t.sl){slHit=true;break}
+ for(let j=k;j<=Math.min(k+PPN,last);j++)if(rows[j][4]<e)return {r:(rows[j][4]/e-1)*100,win:false,exit:rows[j][0],days:j-k,slHit};
+ if(k+PPN>last)return null;
+ return {r:(rows[k+PPN][4]/e-1)*100,win:true,exit:rows[k+PPN][0],days:PPN,slHit};
+}
+function ppSummary(rows,r){   // whole-history PP VOL trades for one stock, plus the trade nearest before/at the breakout
+ const {idx,pp,tr}=ppSignals(rows,r&&r.stock),last=rows.length-1;let g=0,b=0,p=0,pre=null;
  const bi=r&&!r.no_bo&&r.bo_date?idxOf(rows,r.bo_date):-1;
- for(const k of idx){const o=ppTrade(rows,k,last);if(!o)p++;else o.win?g++:b++;
+ for(const k of idx){const o=ppTrade(rows,k,last,tr[k]);if(!o)p++;else o.win?g++:b++;
   if(bi>=0&&k<bi&&k>=bi-PPN)pre={k,date:rows[k][0],o}}
- const onBo=bi>=0&&pp[bi]?{o:ppTrade(rows,bi,last)}:null;
+ const onBo=bi>=0&&pp[bi]?{o:ppTrade(rows,bi,last,tr[bi])}:null;
  return {n:idx.length,g,b,p,pre,onBo};
 }
-function ppSignals(rows){
- const n=rows.length,pp=new Array(n).fill(false),idx=[];
- for(let k=PPN+1;k<n;k++){const [,o,,,c,v]=rows[k];if(!(c>o&&c>rows[k-1][4]))continue;let ok=true;
-  for(let i=1;i<=PPN;i++){const r=rows[k-i],up=r[4]>r[1]||r[4]>rows[k-i-1][4];if(!up&&r[5]>v){ok=false;break}}
-  if(ok){pp[k]=true;idx.push(k)}}
- return {pp,idx};
-}
-function ppLive(rows,win=250){   // live scan: PP record over the last ~1 year and the state of the latest PP
- const n=rows.length,last=n-1,{idx}=ppSignals(rows);let g=0,b=0,o=0,sum=0;
+function ppLive(rows,stock,win=250){   // live scan: PP VOL record over the last ~1 year and the state of the latest trade
+ const n=rows.length,last=n-1,{idx,tr}=ppSignals(rows,stock);let g=0,b=0,o=0,sum=0;
  const ks=idx.filter(k=>k>=n-win);
- for(const k of ks){const t=ppTrade(rows,k,last);if(!t)o++;else{t.win?g++:b++;sum+=t.r}}
- let lp=null;if(ks.length){const k=ks[ks.length-1],t=ppTrade(rows,k,last);lp={k,date:rows[k][0],entry:rows[k][4],sl:rows[k][3],t,ago:last-k,now:(rows[last][4]/rows[k][4]-1)*100,risk:(rows[k][3]/rows[k][4]-1)*100}}
+ for(const k of ks){const t=ppTrade(rows,k,last,tr[k]);if(!t)o++;else{t.win?g++:b++;sum+=t.r}}
+ let lp=null;if(ks.length){const k=ks[ks.length-1],x=tr[k],t=ppTrade(rows,k,last,x);lp={k,date:rows[k][0],entry:x.entry,sl:x.sl,fill:x.fill,t,ago:last-k,now:(rows[last][4]/x.entry-1)*100,risk:(x.sl/x.entry-1)*100}}
  return {g,b,o,n:ks.length,avg:g+b?sum/(g+b):null,lp};
 }
-const ppTxt=o=>o?` (${o.sl?'SL hit ':''}${fmtPct(o.r)})`:'';
-function ppOut(k,last){return ppTrade(C[cur],k,last)}
+const ppTxt=o=>o?` (${o.win?'':'close < entry, '}${fmtPct(o.r)})`:'';
+/* entry and stop lines for the PP VOL candle under the cursor (none elsewhere) */
+function ppLines(ctx,rows,ts,last){
+ if(!IND.pp||!S.PP)return;
+ const k=S.ppFocus!=null&&S.ppFocus<=last?S.ppFocus:null;
+ if(k==null)return;
+ const T=S.PP.tr[k],o=ppTrade(rows,k,last,T),end=o?k+o.days:Math.min(last,k+PPN),e=T.entry,sl=T.sl;
+ const x0=ts.logicalToCoordinate(k),x1=ts.logicalToCoordinate(end),ye=S.cs.priceToCoordinate(e),ys=S.cs.priceToCoordinate(sl);
+ if(x0==null||x1==null||ye==null||ys==null)return;
+ const xe=Math.max(x1,x0+24);
+ ctx.save();ctx.globalAlpha=0.07;ctx.fillStyle=S.vcDn;ctx.fillRect(x0,Math.min(ye,ys),xe-x0,Math.abs(ys-ye));ctx.globalAlpha=1;
+ ctx.lineWidth=1.2;ctx.strokeStyle=S.ppEntry;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x0,ye);ctx.lineTo(xe,ye);ctx.stroke();
+ ctx.strokeStyle=S.vcDn;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x0,ys);ctx.lineTo(xe,ys);ctx.stroke();ctx.setLineDash([]);
+ if(o&&!o.win){const xh=ts.logicalToCoordinate(k+o.days),yc=S.cs.priceToCoordinate(rows[k+o.days][4]);if(xh!=null&&yc!=null){ctx.fillStyle=S.vcDn;ctx.beginPath();ctx.arc(xh,yc,3,0,7);ctx.fill()}}   // the close that broke the entry
+ ctx.font='600 10.5px "JetBrains Mono", ui-monospace, monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=S.sheet;
+ const lab=(s,y,c)=>{ctx.strokeText(s,xe+5,y);ctx.fillStyle=c;ctx.fillText(s,xe+5,y)};
+ const gap=Math.abs(ys-ye)<12?(ys>ye?6:-6):0;   // keep the two labels apart when the stop is close
+ lab(`Entry ${e.toFixed(2)} @${T.fill}`+(o?` → ${o.win?'':'close < entry '}${fmtPct(o.r)}`:''),ye-gap,S.ppEntry);
+ lab(`SL ${sl.toFixed(2)} (${fmtPct((sl/e-1)*100)})`,ys+gap,S.vcDn);
+ ctx.restore();
+}
+function ppOut(k,last){return S.PP?ppTrade(C[cur],k,last,S.PP.tr[k]):null}
 function ppStats(last){
  if(!S.PP)return null;let g=0,b=0,p=0,sum=0;
  for(const k of S.PP.idx){if(k>last)break;const o=ppOut(k,last);if(!o)p++;else{o.win?g++:b++;sum+=o.r}}
@@ -926,11 +965,13 @@ function ppStats(last){
 /* ---- chart labels (Low, BO, 52wH, Top, quarterly results): outlined, lightly tinted badges ---- */
 class Badges{
  constructor(){const self=this;this._view={zOrder:()=>'normal',renderer:()=>({draw:tg=>self._draw(tg)})}}
- attached(){} detached(){} updateAllViews(){} paneViews(){return [this._view]}
+ attached(p){S.repaint=p&&p.requestUpdate} detached(){} updateAllViews(){} paneViews(){return [this._view]}
  _draw(target){
   if(!chart||!S.cs||!S.markers)return;
   const rows=C[cur],ts=chart.timeScale(),last=S.lastI??rows.length-1,lastT=rows[last][0];
   target.useMediaCoordinateSpace(({context:ctx})=>{
+   ppLines(ctx,rows,ts,last);
+   txMarks(ctx,rows,ts,lastT);drDraw(ctx,rows,ts,lastT);
    ctx.font='600 10.5px "JetBrains Mono", ui-monospace, monospace';ctx.textBaseline='middle';ctx.textAlign='center';
    const stack={};                                  // badges on the same bar and side stack instead of overlapping
    for(const m of S.markers){
@@ -1026,7 +1067,7 @@ document.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{
 /* ---- measure tool: click two points on the price pane, read the % move ---- */
 const MS={on:false,a:null,b:null,live:null};
 function msSet(on){
- MS.on=on;MS.a=MS.b=MS.live=null;
+ MS.on=on;MS.a=MS.b=MS.live=null;if(on&&DR.mode)drSet(null);
  $('#ms-toggle').setAttribute('aria-pressed',on);$('#chart').classList.toggle('measuring',on);
  msHint();msDraw();
 }
@@ -1045,17 +1086,20 @@ function msPoint(x,y){
 // DOM pointer events, not the library's click event: it drops a quick second click
 (()=>{const el=$('#chart');let down=null;
  const xy=e=>{const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
- el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+ el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};if(DR.sel&&e.target.id!=='dr-del')$('#dr-del').hidden=true});
  el.addEventListener('pointerup',e=>{
   if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y)>5;down=null;
   if(moved)return;                                   // a drag pans the chart, it is not a point
+  if(DR.mode){const pt=msPoint(...xy(e));if(pt)drClick(pt);return}
+  if(!TX.on&&!MS.on){const h=drHit(...xy(e));drPick(h,...xy(e));if(h)return}
+  if(TX.on){const pt=msPoint(...xy(e));if(pt)txPlace(pt,...xy(e));return}
   if(!MS.on){if(MS.a){MS.a=MS.b=MS.live=null;msDraw()}return}   // a click after measuring clears the box
   const pt=msPoint(...xy(e));if(!pt)return;
   if(!MS.a){MS.a=pt;MS.b=null;MS.live=null}
   else{MS.b=pt;MS.on=false;$('#ms-toggle').setAttribute('aria-pressed',false);$('#chart').classList.remove('measuring')}   // one measurement per click of Measure
   msHint();msDraw();
  });
- el.addEventListener('pointermove',e=>{if(MS.on&&MS.a&&!MS.b){const pt=msPoint(...xy(e));if(pt){MS.live=pt;msDraw()}}});
+ el.addEventListener('pointermove',e=>{if(DR.mode&&DR.a){const pt=msPoint(...xy(e));if(pt){DR.live=pt;S.repaint&&S.repaint()}}if(MS.on&&MS.a&&!MS.b){const pt=msPoint(...xy(e));if(pt){MS.live=pt;msDraw()}}});
 })();
 function msDraw(){
  const box=$('#ms-box'),lab=$('#ms-lab'),b=MS.b||MS.live;
@@ -1124,12 +1168,12 @@ function select(s){
  $('#r-score').textContent=r.score;
  const liq=r.median_turnover_cr;
  $('#r-chips').innerHTML=[`<span class="chip">${archetype(r)}</span>`,`<span class="chip ${r.earn_type==='Weak / none'?'bad':'good'}">Earnings: ${r.earn_type}</span>`,`<span class="chip ${liq<1?'bad':''}">₹${liq<1?liq.toFixed(2):liq.toFixed(1)} cr/day</span>`,
-  (q=>`<span class="chip" id="pp-chip" title="Pocket-pivot entries on this chart, stop at the PP low within ${PPN} sessions = red, else the close ${PPN} sessions later decides">PP entries ${q.n}: <b style="color:var(--good)">${q.g} green</b> · <b style="color:var(--bad)">${q.b} red</b>${q.p?` · ${q.p} open`:''}</span>`+(r.no_bo?'':`<span class="chip ${q.pre||q.onBo?'good':''}" id="pp-bo">${q.onBo?`BO day was a PP${ppTxt(q.onBo.o)}`:'BO day not a PP'} · ${q.pre?`earlier PP ${fmtD(q.pre.date)}${ppTxt(q.pre.o)}`:`no PP in the ${PPN} sessions before`}</span>`))(ppSummary(C[s],r))].join('');
+  (q=>`<span class="chip" id="pp-chip" title="PP VOL trades (1-minute algorithm) on this chart: red if the entry day or any of the next ${PPN} sessions closes below the entry, else green">PP VOL trades ${q.n}: <b style="color:var(--good)">${q.g} green</b> · <b style="color:var(--bad)">${q.b} red</b>${q.p?` · ${q.p} open`:''}</span>`+(r.no_bo?'':`<span class="chip ${q.pre||q.onBo?'good':''}" id="pp-bo">${q.onBo?`BO day was a PP${ppTxt(q.onBo.o)}`:'BO day not a PP'} · ${q.pre?`earlier PP ${fmtD(q.pre.date)}${ppTxt(q.pre.o)}`:`no PP in the ${PPN} sessions before`}</span>`))(ppSummary(C[s],r))].join('');
  const vals={washout:'−'+Math.round(r.drawdown_into_low)+'%',rs_thrust:'+'+Math.round(r.rs_gain_low_to_bo)+' pts',higher_low:r.held_higher_low==null?'n/a':'',bo_volume:r.bo_vol_x+'×',accumulation:r.updown_vol+'',nh_trend:'',rs_new_high:'',earnings:'',liquidity:'₹'+liq+' cr'};
  const LV={rs_new_high:r.rs_hi_date?fmtD(r.rs_hi_date):'',near_high:r.pct_from_hi!=null?fmtPct(r.pct_from_hi):'',bo_volume:r.no_bo?'':r.bo_vol_x+'×',accumulation:r.updown_vol+'',market:LIVE?REGN[LIVE.regime]:''};
  $('#r-checks').innerHTML=(r.tier==='L'&&LIVE?LIVE.checks:CHK).map(([k,l])=>{const v=r.checks[k];if(r.tier==='L')vals[k]=LV[k]||'';const m=v===true?'<span class="m y">✓</span>':v===false?'<span class="m n">✗</span>':'<span class="m na">–</span>';return `<li>${m}<span>${l}</span><span class="val">${vals[k]||''}</span></li>`}).join('');
  $('#r-read').textContent=READ[s]||autoRead(r);
- renderMark();renderRm();renderRv();
+ renderMark();renderRm();renderRv();renderNotes();if(TX.on)txSet(false);if(DR.mode)drSet(null);drPick(null);
  if(prev&&prev!==s&&REV[prev]&&HIDEREV)list();
  $('#r-rs').innerHTML=rsStory(s).map(([k,v])=>`<li><span class="k">${k}</span><span>${v}</span></li>`).join('');
  const rows_=C[s],ND=notable(s);
@@ -1250,10 +1294,129 @@ Object.assign(REV,revLocalLoad());
  db.collection('reviewed').onSnapshot(snap=>{for(const k in REV)delete REV[k];snap.docs.forEach(d=>{const v=d.data();if(v&&v.stock)REV[v.stock]=v});list();renderRv()},
   ()=>{revDb=null;Object.assign(REV,revLocalLoad());list();renderRv()});
 })();
+/* ---- notes: free text per stock + text pinned to a date/price on the chart (db collection "notes", else this browser) ---- */
+function ntLocalLoad(){try{return JSON.parse(localStorage.getItem('winners-notes')||'{}')}catch(e){return {}}}
+function ntLocalSave(){try{localStorage.setItem('winners-notes',JSON.stringify(NOTES))}catch(e){}}
+function ntGet(s){const n=NOTES[s]||(NOTES[s]={stock:s,text:'',marks:[]});if(!n.draws)n.draws=[];return n}
+async function ntSave(s){
+ const n=ntGet(s);n.at=new Date().toISOString();const st=$('#nt-st');
+ if(!ntDb){ntLocalSave();st.textContent='Saved in this browser';list();return}
+ st.textContent='Saving…';
+ try{hasNote(s)?await ntDb.collection('notes').doc(exKey(s)).set({stock:s,text:n.text||'',marks:n.marks||[],draws:n.draws||[],at:n.at}):await ntDb.collection('notes').doc(exKey(s)).delete();st.textContent='Saved'}
+ catch(e){st.textContent=`Not saved (${e&&e.code||'error'})`}
+ list();
+}
+function renderNotes(){
+ if(!cur)return;const n=ntGet(cur),ta=$('#nt-text');
+ if(document.activeElement!==ta)ta.value=n.text||'';
+ const ul=$('#nt-marks');ul.innerHTML='';
+ [...(n.marks||[])].sort((a,b)=>a.t.localeCompare(b.t)).forEach(m=>{const li=document.createElement('li'),d=document.createElement('b'),sp=document.createElement('span'),x=document.createElement('button');
+  d.className='mono';d.textContent=fmtD(m.t);sp.textContent=m.txt;x.textContent='✕';x.title='Delete this chart note';x.setAttribute('aria-label','Delete chart note '+m.txt);
+  x.onclick=()=>{n.marks=n.marks.filter(z=>z!==m);if(DR.sel===m)drPick(null);ntSave(cur);renderNotes();S.repaint&&S.repaint()};
+  li.append(d,sp,x);ul.append(li)});
+ (n.draws||[]).forEach(m=>{const li=document.createElement('li'),d=document.createElement('b'),sp=document.createElement('span'),x=document.createElement('button');
+  d.className='mono';d.textContent=fmtD(m.t1<m.t2?m.t1:m.t2);sp.textContent=m.k==='line'?`Line ${fmtD(m.t1)} → ${fmtD(m.t2)} · ${drLabel(m)}`:`Box to ${fmtD(m.t1<m.t2?m.t2:m.t1)} · ${Math.min(m.p1,m.p2).toFixed(2)}–${Math.max(m.p1,m.p2).toFixed(2)}`;
+  x.textContent='✕';x.title='Delete this drawing';x.setAttribute('aria-label','Delete '+sp.textContent);
+  x.onclick=()=>{n.draws=n.draws.filter(z=>z!==m);ntSave(cur);renderNotes();S.repaint&&S.repaint()};
+  li.append(d,sp,x);ul.append(li)});
+}
+$('#nt-text').addEventListener('input',e=>{const s=cur;ntGet(s).text=e.target.value;$('#nt-st').textContent='…';clearTimeout(ntTimer);ntTimer=setTimeout(()=>ntSave(s),800)});
+function txSet(on){
+ TX.on=on;if(on&&MS.on)msSet(false);if(on&&DR.mode)drSet(null);
+ $('#tx-btn').setAttribute('aria-pressed',on);$('#chart').classList.toggle('measuring',on);
+ const h=$('#ms-hint');h.hidden=!on;if(on)h.textContent='Click where the note goes · Esc to cancel';
+ if(!on){$('#tx-in').hidden=true;TX.pt=null}
+}
+function txPlace(pt,x,y){
+ TX.pt=pt;const inp=$('#tx-in'),cw=$('#chart').clientWidth;
+ Object.assign(inp.style,{left:Math.max(4,Math.min(cw-250,x-10))+'px',top:Math.max(4,y-14)+'px'});
+ inp.value='';inp.hidden=false;$('#ms-hint').hidden=true;setTimeout(()=>inp.focus(),0);
+}
+$('#tx-in').addEventListener('keydown',e=>{
+ e.stopPropagation();
+ if(e.key==='Escape'){txSet(false);return}
+ if(e.key!=='Enter')return;
+ const v=e.target.value.trim(),pt=TX.pt;
+ if(v&&pt&&cur){const n=ntGet(cur);n.marks=(n.marks||[]).concat({t:C[cur][pt.i][0],p:+pt.price.toFixed(2),txt:v});ntSave(cur);renderNotes()}
+ txSet(false);S.repaint&&S.repaint();
+});
+$('#tx-btn').onclick=()=>txSet(!TX.on);
+function txMarks(ctx,rows,ts,lastT){   // chart notes: text with a dot at the pinned price; none past the replay cursor
+ const n=cur&&NOTES[cur];if(!n||!(n.marks||[]).length)return;
+ ctx.save();ctx.font='600 11.5px "JetBrains Mono", ui-monospace, monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';
+ for(const m of n.marks){if(m.t>lastT)continue;const x=ts.logicalToCoordinate(idxOf(rows,m.t)),y=S.cs.priceToCoordinate(m.p);if(x==null||y==null)continue;
+  ctx.fillStyle=S.ppEntry;ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill();
+  if(m===DR.sel){const w=ctx.measureText(m.txt).width;ctx.strokeStyle=S.ppEntry;ctx.lineWidth=1;ctx.strokeRect(x-5,y-9,w+15,18)}
+  ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(m.txt,x+6,y);ctx.fillStyle=S.txCol;ctx.fillText(m.txt,x+6,y)}
+ ctx.restore();
+}
+/* ---- line and box drawings, saved with the stock's notes ---- */
+function drBars(m){const r=C[cur]||[];return Math.abs(idxOf(r,m.t2)-idxOf(r,m.t1))}
+function drLabel(m){const b=drBars(m);return `${fmtPct((m.p2/m.p1-1)*100)} · ${b} bar${b===1?'':'s'}`}
+function drSet(mode){
+ DR.mode=mode;DR.a=DR.live=null;if(mode){if(MS.on)msSet(false);if(TX.on)txSet(false);if(DR.sel)drPick(null)}
+ $('#ln-btn').setAttribute('aria-pressed',mode==='line');$('#bx-btn').setAttribute('aria-pressed',mode==='box');
+ $('#chart').classList.toggle('measuring',!!mode);
+ const h=$('#ms-hint');h.hidden=!mode;if(mode)h.textContent=`Click the ${mode==='line'?'start':'first corner'} · Esc to cancel`;
+ S.repaint&&S.repaint();
+}
+function drClick(pt){
+ if(!DR.a){DR.a=pt;$('#ms-hint').textContent=`Click the ${DR.mode==='line'?'end':'opposite corner'} · Esc to cancel`;return}
+ const rows=C[cur],m={k:DR.mode,t1:rows[DR.a.i][0],p1:+DR.a.price.toFixed(2),t2:rows[pt.i][0],p2:+pt.price.toFixed(2)};
+ const n=ntGet(cur);n.draws=n.draws.concat(m);ntSave(cur);renderNotes();drSet(null);
+}
+function drDraw(ctx,rows,ts,lastT){   // saved drawings (none starting past the replay cursor) plus the one in progress
+ const n=cur&&NOTES[cur],L=((n&&n.draws)||[]).filter(m=>(m.t1<m.t2?m.t1:m.t2)<=lastT);
+ if(DR.mode&&DR.a){const b=DR.live||DR.a;L.push({k:DR.mode,t1:rows[DR.a.i][0],p1:DR.a.price,t2:rows[b.i][0],p2:b.price,live:true})}
+ if(!L.length)return;ctx.save();
+ for(const m of L){const x1=ts.logicalToCoordinate(idxOf(rows,m.t1)),x2=ts.logicalToCoordinate(idxOf(rows,m.t2)),y1=S.cs.priceToCoordinate(m.p1),y2=S.cs.priceToCoordinate(m.p2);
+  if(x1==null||x2==null||y1==null||y2==null)continue;
+  if(m.k==='box'){const bx=Math.min(x1,x2),by=Math.min(y1,y2),bw=Math.abs(x2-x1),bh=Math.abs(y2-y1);
+   ctx.globalAlpha=0.06;ctx.fillStyle=S.ppEntry;ctx.fillRect(bx,by,bw,bh);
+   ctx.globalAlpha=m===DR.sel?1:0.45;ctx.strokeStyle=S.ppEntry;ctx.lineWidth=m===DR.sel?2:1;ctx.setLineDash(m.live?[4,3]:[]);ctx.strokeRect(bx,by,bw,bh);ctx.setLineDash([]);ctx.globalAlpha=1;continue}
+  ctx.strokeStyle=S.ppEntry;ctx.lineWidth=m===DR.sel?2:1;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+  {const a=Math.atan2(y2-y1,x2-x1),h=7;ctx.fillStyle=S.ppEntry;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-0.4),y2-h*Math.sin(a-0.4));ctx.lineTo(x2-h*Math.cos(a+0.4),y2-h*Math.sin(a+0.4));ctx.closePath();ctx.fill()}   // small arrowhead at the end
+  ctx.font='600 11px "JetBrains Mono", ui-monospace, monospace';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.textAlign=x2>=x1?'left':'right';
+  const t=drLabel(m),lx=x2+(x2>=x1?7:-7),ly=y2+(y2<=y1?-9:9);
+  ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(t,lx,ly);ctx.fillStyle=m.p2>=m.p1?S.vcUp:S.vcDn;ctx.fillText(t,lx,ly)}
+ ctx.restore();
+}
+function drXY(m){const rows=C[cur],ts=chart.timeScale();return [ts.logicalToCoordinate(idxOf(rows,m.t1)),S.cs.priceToCoordinate(m.p1),ts.logicalToCoordinate(idxOf(rows,m.t2)),S.cs.priceToCoordinate(m.p2)]}
+const TXM=document.createElement('canvas').getContext('2d');   // measures chart-note text for clicks
+function drHit(x,y){   // what is under the pointer: a text note, a line (within 6px) or a box (inside / on it)
+ const n=cur&&NOTES[cur];if(!n||!chart||!((n.draws||[]).length||(n.marks||[]).length))return null;let best=null,bd=7;
+ for(const m of n.draws||[]){const [x1,y1,x2,y2]=drXY(m);if([x1,y1,x2,y2].some(v=>v==null))continue;let d;
+  if(m.k==='box'){const inX=x>=Math.min(x1,x2)-6&&x<=Math.max(x1,x2)+6,inY=y>=Math.min(y1,y2)-6&&y<=Math.max(y1,y2)+6;d=inX&&inY?0:99}
+  else{const L=Math.hypot(x2-x1,y2-y1)||1,t=Math.max(0,Math.min(1,((x-x1)*(x2-x1)+(y-y1)*(y2-y1))/(L*L)));d=Math.hypot(x-(x1+t*(x2-x1)),y-(y1+t*(y2-y1)))}
+  if(d<bd||(d===bd&&m.k==='line')){bd=d;best=m}}
+ const rows=C[cur],ts=chart.timeScale();TXM.font='600 11.5px "JetBrains Mono", ui-monospace, monospace';
+ for(const m of n.marks||[]){const mx=ts.logicalToCoordinate(idxOf(rows,m.t)),my=S.cs.priceToCoordinate(m.p);if(mx==null||my==null)continue;
+  if(x>=mx-5&&x<=mx+8+TXM.measureText(m.txt).width&&Math.abs(y-my)<=9)return m}   // text wins: it sits on top
+ return best;
+}
+function drPick(m,x,y){
+ DR.sel=m;const b=$('#dr-del');b.hidden=!m;
+ if(m){const cw=$('#chart').clientWidth;Object.assign(b.style,{left:Math.max(4,Math.min(cw-90,x+8))+'px',top:Math.max(4,y-28)+'px'})}
+ S.repaint&&S.repaint();
+}
+function drRemove(){const m=DR.sel;if(!m||!cur)return;const n=ntGet(cur);n.draws=n.draws.filter(z=>z!==m);n.marks=(n.marks||[]).filter(z=>z!==m);ntSave(cur);renderNotes();drPick(null)}
+$('#dr-del').onclick=e=>{e.stopPropagation();drRemove()};
+$('#dr-del').addEventListener('pointerup',e=>e.stopPropagation());
+$('#ln-btn').onclick=()=>drSet(DR.mode==='line'?null:'line');
+$('#bx-btn').onclick=()=>drSet(DR.mode==='box'?null:'box');
+Object.assign(NOTES,ntLocalLoad());
+(async()=>{
+ const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+ ntDb=db;
+ db.collection('notes').onSnapshot(snap=>{const ta=$('#nt-text'),typing=document.activeElement===ta&&cur;const keep=typing?NOTES[cur]:null;
+   for(const k in NOTES)delete NOTES[k];snap.docs.forEach(d=>{const v=d.data();if(v&&v.stock)NOTES[v.stock]={stock:v.stock,text:v.text||'',marks:Array.isArray(v.marks)?v.marks:[],draws:Array.isArray(v.draws)?v.draws:[],at:v.at}});
+   if(keep)NOTES[cur]=keep;list();renderNotes();S.repaint&&S.repaint()},
+  ()=>{ntDb=null;Object.assign(NOTES,ntLocalLoad());list();renderNotes()});
+})();
 function order(){return [...document.querySelectorAll('.pitem')].map(b=>b.dataset.s)}
 function step(d){const o=order(),k=o.indexOf(cur);select(o[(k+d+o.length)%o.length]);document.querySelector('.pitem[aria-current="true"]')?.scrollIntoView({block:'nearest'})}
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
-document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='[')step(-1);else if(e.key===']')step(1);else if(e.key==='m'||e.key==='M')msSet(!MS.on);else if(e.key==='Escape'&&(MS.on||MS.a))msSet(false)});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='[')step(-1);else if(e.key===']')step(1);else if(e.key==='m'||e.key==='M')msSet(!MS.on);else if(e.key==='t'||e.key==='T')txSet(!TX.on);else if(e.key==='l'||e.key==='L')drSet(DR.mode==='line'?null:'line');else if(e.key==='b'||e.key==='B')drSet(DR.mode==='box'?null:'box');else if(e.key==='Escape'&&DR.mode)drSet(null);else if((e.key==='Delete'||e.key==='Backspace')&&DR.sel){e.preventDefault();drRemove()}else if(e.key==='Escape'&&DR.sel)drPick(null);else if(e.key==='Escape'&&(MS.on||MS.a))msSet(false);else if(e.key==='Escape'&&TX.on)txSet(false)});
 $('#ms-toggle').onclick=()=>msSet(!MS.on);
 new ResizeObserver(()=>msDraw()).observe($('#chart'));
 const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?.('change',draw);

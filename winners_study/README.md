@@ -22,6 +22,12 @@ python -m winners_study.run --year 2025                          # fetch + analy
 python -m winners_study.run --year 2025 --steps analyze,build    # rebuild from cache only
 python -m winners_study.pipeline.rebuild_page --year 2025        # page-only change, no cache needed (re-uses the data embedded in the report)
 python -m winners_study.run --year 2025 --refresh                # re-download everything
+
+# PP VOL (1-minute algorithm): run after the steps above, then rebuild the page
+python -m winners_study.pipeline.corp_actions --year 2025        # NSE splits/bonuses -> inputs/corp_actions_2025.json
+python -m winners_study.pipeline.fetch_intraday --year 2025      # Dhan 1-min bars -> cache/intraday/<SYM>.npz (restartable)
+python -m winners_study.pipeline.ppvol --year 2025               # trades -> inputs/ppvol_2025.json (committed)
+python -m winners_study.tests.test_ppvol                         # rule-by-rule checks of the engine
 ```
 
 Downloads are incremental: Dhan and Screener data already in `cache/` is reused, so adding names only fetches the new ones.
@@ -49,6 +55,10 @@ Each stock's tier comes from its actual low-to-high move in the year, measured o
 - `inputs/winners_2025_additions.csv`: 50 names screened from `inputs/winnerdb_2025_raw.csv`.
 
 `inputs/winnerdb_2025_screening.csv` gives the keep or remove decision and the reason for every row of the raw file. 35 were removed: 10 duplicates of names already in the study (SMLISUZU is SMLMAH), 4 that could not be verified (a rights entitlement, a missing symbol, and two whose file details don't match the NSE symbol), and 21 that moved less than 100% in 2025. That raw file's "gain from 52-week low" is measured up to the export date, not over 2025, and some figures include unadjusted splits.
+
+## Notes
+
+The `My notes` panel under the chart holds free text per stock and saves as you type. `T Text` (or the T key) pins a short note to a date and price on the chart. Each pinned note is listed under the text box with a ✕ to delete it, and replay hides notes dated after the cursor. `╱ Line` (L) draws a line between two clicks, labelled with the % move and the number of bars; `▭ Box` (B) draws a lightly filled rectangle between two corners. Click a drawing or a text note on the chart to select it, then `✕ Remove` (or Delete); drawings are also listed with the notes (✕ deletes) and saved with them; Esc cancels one in progress. Stocks with notes show ✎ in the watchlist. Notes are kept in the page's shared data (collection `notes`), or in the browser when that is unavailable.
 
 ## Reviewing stocks
 
@@ -81,7 +91,16 @@ On the report, **✕ Remove** next to the stock name (and in the Setup score pan
 - **Excess**: the stock's daily % change minus the benchmark's daily % change.
 - **Momentum burst** (blue candle, from the VCP-Tightness TradingView script): the close is more than 4% above the previous close, volume is above 1.4× its 21-day average, and the close is in the top 30% of the open-to-high range.
 - **NR7 + inside bar** (fuchsia candle): the true range is the narrowest of the last 7 bars, and the bar sits inside the previous bar.
-- **PP VOL (pocket pivot)** (small diamond above the bar, toggle `PP`): a green candle (close > open and close > previous close) whose volume is at least every down-day volume of the prior 10 sessions, as in the VCP-Tightness Pine script. The entry is that day's close and the stop is that candle's low. The diamond is red if any of the next 10 sessions trades below the low (SL hit; exit at the low, or at the open on a gap down). Otherwise it is green if the close 10 sessions later is higher than the entry, and red if not. It is grey while it is still pending, and replay never looks past the cursor. Hover shows the % move. The details panel shows the stock's PP count (green/red), whether the breakout day was a PP, and the last PP in the 10 sessions before it. The Study tab shows the same stats across the group.
+- **PP VOL** (small diamond above the bar, toggle `PP`): the owner's 1-minute pocket-pivot breakout, computed in `pipeline/ppvol.py` from Dhan 1-min bars and embedded in the page (`inputs/ppvol_<year>.json`). A diamond marks each day the buy order filled.
+  - *Pocket pivot*: a green 1-min bar whose volume beats every red-bar volume of the previous 20 bars. The window carries over from the previous session. Green/red is close vs open, except 09:15, which is close vs the previous day's close. VolEMA = 50-period EMA of 1-min volume, carried over. RVOL = today's cumulative volume through the bar / the average daily volume of the previous 21 sessions × 100. Only completed bars.
+  - *Signal*: PP1 = first pivot from 09:16 with RVOL ≥ 1% and volume ≥ 1.5 × VolEMA. Pivots are counted from PP1. The trigger is the first pivot numbered 3 or higher with volume ≥ 90% of PP1, ≥ 2 × VolEMA and RVOL ≥ 8%. It must start before 10:00.
+  - *Day filters*: skip if the previous close is > 10% above its 10-day SMA; if the day high at the trigger is > 6% above the previous close; or if the low goes ≥ 1% under the previous day's low before the fill.
+  - *Entry*: level = day high through the trigger bar. A later bar before 10:00 trading above it fills at max(level + 1 tick, that bar's open). No fill if that open is beyond level + 0.15%.
+  - *Stop*: the day low through the trigger bar, clamped to 1.5–2.0% below the entry, rounded down to the tick.
+  - *Outcome* (daily closes): RED if the entry day or any of the next 10 sessions closes below the entry; GREEN otherwise; pending until 10 sessions exist. Replay never looks past the cursor. "SL touched" is information only.
+  - *Where the spec is silent, the engine follows the owner's `pp.py`*: +1 tick on the fill, the volume the 1-min bars miss is added to the 09:15 bar, the prev-low check includes the fill bar, the stop is floored to the tick.
+  - *Price/volume basis*: Dhan daily prices carry every split/bonus but daily volume carries none; the 1-min bars carry some events and not others. `ppvol.py` snaps each day to the exact product of pending factors (`inputs/corp_actions_<year>.json`), so prices are on the daily basis and volume on today's share count. Days that don't snap are reported.
+  - The details panel shows the stock's trade count (green/red/open), whether the breakout day was a trade, and the last trade in the 10 sessions before it. Entry and SL lines appear only while the cursor is on a PP VOL candle.
 - **Volume candles** (toolbar button): each candle's width shows its volume against the 50-day average, inside its own time slot so candles never overlap. A very quiet day is a thin line; 2.5× the average or more fills the slot. The volume and index panes are hidden, and the Smallcap 250 regime stays as a strip at the foot of the chart.
 - **10/20 ribbon**: shading between EMA 10 and EMA 20, green when EMA 10 is above, red when below.
 - **Market regime** (on the Smallcap 250): uptrend when the close is above both EMA 10 and EMA 20, downtrend when below both, mixed otherwise. A new regime needs 2 consecutive closes; the change is marked on the confirming close (▲ uptrend, ● mixed, ▼ downtrend), and a thin ribbon under the index shows the current regime. It is computed once from the full index history, so every stock shows the same market signals.
@@ -104,7 +123,7 @@ python -m winners_study.run --year 2025 --steps live_fetch,live_scan,build   # n
 Stocks above their 50-day average with a stage tag are scored on 9 checks: RS high, RS ahead of price, trend, near the high, breakout volume, accumulation, recent momentum burst, earnings, and market regime. The top `live.max_candidates` (40) get Screener earnings and NSE result dates. The report shows them in a "Live scan" group and table. A study stock that also appears in the scan gets a separate "(live)" entry. This is a watchlist built from the 2025 pattern, not a recommendation.
 
 
-**PP columns (live table).** `PP 1y (SL)`: pocket pivots in the last ~250 sessions, scored with the stop at the PP candle low (green / red / still open), the green rate and the average result. `Last PP`: the latest PP. OPEN means the stop has not been hit and it is under 10 sessions old, so the entry is still live; the cell shows the entry, the stop and its % risk, the move so far and the session count. Otherwise the cell shows SL HIT, GREEN or RED with the result. The header line counts the candidates with an open PP.
+**PP columns (live table).** `PP VOL 1y`: PP VOL trades in the last ~250 sessions (green / red / still open), the green rate and the average result. `Last PP`: the latest trade. OPEN means no close below the entry yet and fewer than 10 sessions old; the cell shows the entry and fill time, the stop and its % risk, the move so far and the session count. Otherwise the cell shows GREEN or RED with the result. The header line counts the candidates with an open PP.
 ## Tests
 
 ```bash
@@ -112,4 +131,4 @@ python -m winners_study.tests.run_ui --year 2025          # 21 browser checks (n
 python -m winners_study.tests.run_ui --only print_pdf,groups
 ```
 
-Each script in `tests/ui/` drives the built report in headless Chromium. `ref_regime.py`, `ref_signals.py` and `ref_pp.py` recompute the market regime, the momentum-burst/NR7 dates and the PP VOL dates/outcomes in Python to cross-check the page. Without `cache/`, the runner takes the index and chart data from the page itself.
+Each script in `tests/ui/` drives the built report in headless Chromium. `ref_regime.py` and `ref_signals.py` recompute the market regime and the momentum-burst/NR7 dates in Python. `ref_ppvol.py` recomputes every PP VOL outcome from `inputs/ppvol_<year>.json` and the daily closes. `test_ppvol.py` checks each rule of the 1-min engine on hand-built sessions. Without `cache/`, the runner takes the index and chart data from the page itself.

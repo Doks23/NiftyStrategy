@@ -1,0 +1,353 @@
+{
+ "AARTIDRUGS": [],
+ "ACE": [],
+ "AIIL": [
+  {
+   "ex": "2026-01-13",
+   "factor": 0.2,
+   "subject": "Bonus 4:1"
+  }
+ ],
+ "APARINDS": [],
+ "APLLTD": [],
+ "APOLLO": [
+  {
+   "ex": "2023-05-04",
+   "factor": 0.1,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+  }
+ ],
+ "ARIS": [],
+ "ASHAPURMIN": [],
+ "ATHERENERG": [],
+ "AXISCADES": [],
+ "BANCOINDIA": [
+  {
+   "ex": "2024-12-30",
+   "factor": 0.5,
+   "subject": "Bonus 1:1"
+  }
+ ],
+ "BDL": [
+  {
+   "ex": "2024-05-24",
+   "factor": 0.5,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+  }
+ ],
+ "BEML": [
+  {
+   "ex": "2025-11-03",
+   "factor": 0.5,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+  }
+ ],
+ "BHARATSE": [],
+ "BSE": [
+  {
+   "ex": "2022-03-21",
+   "factor": 0.333333,
+   "subject": "Bonus 2:1"
+  },
+  {
+   "ex": "2025-05-23",
+   "factor": 0.333333,
+   "subject": "Bonus 2:1"
+  }
+ ],
+ "CARTRADE": [],
+ "COCHINSHIP": [
+  {
+   "ex": "2024-01-10",
+   "factor": 0.5,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+  }
+ ],
+ "CUPID": [
+  {
+   "ex": "2024-04-04",
+   "factor": 0.1,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+  },
+  {
+   "ex": "2024-04-04",
+   "factor": 0.5,
+   "subject": "Bonus 1:1"
+  },
+  {
+   "ex": "2026-03-09",
+   "factor": 0.2,
+   "subject": "Bonus 4:1"
+  }
+ ],
+ "DATAPATTNS": [],
+ "DBREALTY": [],
+ "DELHIVERY": [],
+ "DHANBANK": [],
+ "DIACABS": [
+  {
+   "ex": "2024-12-03",
+   "factor": 0.1,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+  }
+ ],
+ "ECLERX": [
+  {
+   "ex": "2022-09-21",
+   "factor": 0.666667,
+   "subject": "Bonus 1:2"
+  },
+  {
+   "ex": "2026-03-13",
+   "factor": 0.5,
+   "subject": "Bonus 1:1"
+  }
+ ],
+ "FLUOROCHEM": [],
+ "GABRIEL": [],
+ "GALLANTT": [],
+ "GCSL": [],
+ "GINNIFILA": [],
+ "GMDCLTD": [],
+ "GODFRYPHLP": [
+  {
+   "ex": "2025-09-16",
+   "factor": 0.333333,
+   "subject": "Bonus 2:1"
+  }
+ ],
+ "GREAVESCOT": [],
+ "GRSE": [],
+ "GVT&D": [],
+ "HBLENGINE": [],
+ "HINDOILEXP": [],
+ "HLEGLAS": [
+  {
+   "ex": "2022-10-18",
+   "factor": 0.2,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+  }
+ ],
+ "HMAAGRO": [
+  {
+   "ex": "2023-12-29",
+   "factor": 0.1,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+  }
+ ],
+ "HONASA": [],
+ "IGIL": [],
+ "INDIAGLYCO": [
+  {
+   "ex": "2025-08-12",
+   "factor": 0.5,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+  }
+ ],
+ "INFOBEAN": [
+  {
+   "ex": "2026-02-27",
+   "factor": 0.25,
+   "subject": "Bonus 3:1"
+  }
+ ],
+ "INTELLECT": [],
+ "IXIGO": [],
+ "JINDALPHOT": [],
+ "JMFINANCIL": [],
+ "JSLL": [],
+ "KALYANKJIL": [],
+ "KDDL": [],
+ "KIOCL": [],
+ "KMEW": [
+  {
+   "ex": "2025-12-22",
+   "factor": 0.5,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+  },
+  {
+   "ex": "2026-11-06",
+   "factor": 0.2,
+   "subject": "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share"
+  }
+ ],
+ "KOPRAN": [],
+ "KPRMILL": [],
+ "KRISHANA": [
+  {
+   "ex": "2023-10-25",
+   "factor": 0.5,
+   "subject": "Bonus 1:1"
+  },
+  {
+   "ex": "2026-07-03",
+   "factor": 0.2,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+  }
+ ],
+ "KTKBANK": [],
+ "LENSKART": [],
+ "LLOYDSENT": [],
+ "LUMAXTECH": [],
+ "MAHABANK": [],
+ "MAHSCOOTER": [],
+ "MANORAMA": [
+  {
+   "ex": "2024-03-07",
+   "factor": 0.2,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+  }
+ ],
+ "MCX": [
+  {
+   "ex": "2026-01-02",
+   "factor": 0.2,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+  }
+ ],
+ "MOTILALOFS": [
+  {
+   "ex": "2024-06-10",
+   "factor": 0.25,
+   "subject": "Bonus 3:1"
+  }
+ ],
+ "MSTCLTD": [],
+ "NAVINFLUOR": [],
+ "NETWEB": [],
+ "PARADEEP": [],
+ "PARAS": [
+  {
+   "ex": "2025-07-04",
+   "factor": 0.5,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+  }
+ ],
+ "PFOCUS": [],
+ "PGIL": [
+  {
+   "ex": "2024-01-05",
+   "factor": 0.5,
+   "subject": "Face Value Split (Sub-Division) - From Rs10/- Per Share To Rs 5/- Per Share"
+  },
+  {
+   "ex": "2026-09-11",
+   "factor": 0.5,
+   "subject": "Bonus 1:1"
+  }
+ ],
+ "POCL": [
+  {
+   "ex": "2024-10-16",
+   "factor": 0.5,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+  },
+  {
+   "ex": "2026-07-21",
+   "factor": 0.4,
+   "subject": "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Rs 2/- Per Share"
+  }
+ ],
+ "POWERINDIA": [],
+ "PRESTIGE": [],
+ "QPOWER": [],
+ "RATNAVEER": [],
+ "RELINFRA": [],
+ "RPOWER": [],
+ "SANDUMA": [
+  {
+   "ex": "2024-02-02",
+   "factor": 0.166667,
+   "subject": "Bonus 5:1"
+  },
+  {
+   "ex": "2025-09-22",
+   "factor": 0.333333,
+   "subject": "Bonus 2:1"
+  }
+ ],
+ "SAREGAMA": [
+  {
+   "ex": "2022-04-26",
+   "factor": 0.1,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+  }
+ ],
+ "SBC": [
+  {
+   "ex": "2022-02-22",
+   "factor": 0.5,
+   "subject": "Bonus 1:1"
+  },
+  {
+   "ex": "2022-02-22",
+   "factor": 0.1,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+  },
+  {
+   "ex": "2024-01-19",
+   "factor": 0.666667,
+   "subject": "Bonus 1:2"
+  },
+  {
+   "ex": "2025-03-10",
+   "factor": 0.666667,
+   "subject": "Bonus 1:2"
+  }
+ ],
+ "SGMART": [],
+ "SHAILY": [
+  {
+   "ex": "2023-11-23",
+   "factor": 0.2,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+  }
+ ],
+ "SHARDACROP": [],
+ "SIGMA": [
+  {
+   "ex": "2025-10-06",
+   "factor": 0.1,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+  }
+ ],
+ "SINDHUTRAD": [],
+ "SMLMAH": [],
+ "SOLARINDS": [],
+ "STLTECH": [],
+ "STYLEBAAZA": [],
+ "SUBROS": [],
+ "SUVEN": [],
+ "SYRMA": [],
+ "TATAINVEST": [
+  {
+   "ex": "2025-10-14",
+   "factor": 0.1,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+  }
+ ],
+ "TECHNOE": [],
+ "TFCILTD": [
+  {
+   "ex": "2025-09-19",
+   "factor": 0.2,
+   "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+  }
+ ],
+ "THYROCARE": [
+  {
+   "ex": "2025-11-28",
+   "factor": 0.333333,
+   "subject": "Bonus 2:1"
+  }
+ ],
+ "TI": [],
+ "TRANSRAILL": [],
+ "TVSMOTOR": [],
+ "VENUSREM": [],
+ "VIJAYA": [],
+ "WELSPUNLIV": [],
+ "YATHARTH": [],
+ "YATRA": [],
+ "ZENTEC": []
+}

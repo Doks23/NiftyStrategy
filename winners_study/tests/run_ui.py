@@ -35,8 +35,10 @@ CHECKS = {
     "result_badges":      (["a.png", "b.png"], lambda d: d["libQ"] == 0),
     "tinted_labels":      (["a.png", "b.png"], lambda d: d["blind"] is True),
     "reviewed_flag":      (["a.png"], lambda d: d["a"]["cur"] != d["first"] and d["a"]["foot"].startswith("Reviewed 1 of") and not d["hid"]["firstListed"] and d["kept"]["rev"] and d["cleared"]),
-    "live_scan":          (["a.png", "b.png"], lambda d: d.get("skipped") or (d["rows"] > 0 and d["st"]["tab"] == "#charts" and d["st"]["grp"] == "L" and d["st"]["cur"] == d["first"] and d["st"]["checks"] == 9 and "Live" in d["st"]["ret"] and "stocks gained" in d["st"]["thesis"] and d["pp"]["hdr"] == ["PP 1y (SL)", "Last PP"] and d["pp"]["cell"].startswith(d["pp"]["want"]) and d["pp"]["rec"].startswith(f"{d['pp']['g']}G"))),
-    "pp_vol":             (["a.png", "@pp"], lambda d: all(v[1] for v in d["cmp"].values()) and d["st"]["pp"] > 0 and "green" in d["st"]["chip"] and "pocket pivot" in d["st"]["study"] and "BO day" in d["st"]["bo"] and d["leg"] and d["pend"] and d["off"] == {"leg": False, "kept": False} and d["ven"]["pp"] and d["ven"]["o"]["sl"] and "SL hit" in d["ven"]["leg"]),
+    "live_scan":          (["a.png", "b.png"], lambda d: d.get("skipped") or (d["rows"] > 0 and d["st"]["tab"] == "#charts" and d["st"]["grp"] == "L" and d["st"]["cur"] == d["first"] and d["st"]["checks"] == 9 and "Live" in d["st"]["ret"] and "stocks gained" in d["st"]["thesis"] and d["pp"]["hdr"] == ["PP VOL 1y", "Last PP"] and d["pp"]["cell"].startswith(d["pp"]["want"]) and d["pp"]["rec"].startswith(f"{d['pp']['g']}G"))),
+    "pp_vol":             (["a.png", "@pp"], lambda d: d["trades"] > 0 and d["nbad"] == 0 and d["unplaced"] == [] and d["st"]["pp"] == d["st"]["n"] > 0 and d["chipOk"] and "PP VOL trade" in d["st"]["study"] and d["leg"] and d["pend"] is True and d["off"] == {"leg": False, "kept": False}),
+    "notes_text":         (["a.png", "b.png"], lambda d: d["focus"] == [True, True, None] and d["line"] and d["saved"] == "Watch the 560 support" and d["mk"] == {"n": 1, "li": 1, "txt": "base breakout here", "on": False, "pen": True} and d["kept"] == {"text": "Watch the 560 support", "marks": 1} and d["del"] == 0),
+    "draw_tools":         (["a.png"], lambda d: d["lnOn"] == "line" and d["bxOn"] == "box" and d["live"] and d["line"]["k"] == "line" and d["line"]["lab"] == d["line"]["want"] and d["line"]["bars"] > 0 and d["line"]["off"] and d["box"] == {"n": 2, "k": "box", "li": 2, "pen": True} and d["esc"] == {"mode": None, "n": 2} and d["sel"] == {"k": "line", "btn": True} and d["afterBtn"] == {"ks": ["box"], "btn": False, "sel": None} and d["kept"] == ["box"] and d["selBox"] == "box" and d["del"] == [] and d["txSel"] and d["txLeft"] == 0),
     "label_toggles":      (["a.png"], lambda d: d["changed"] and d["st"]["range"] == 0 and d["st"]["pressed"] == ["false", "false"] and d["kept"] == {"lbl": False, "qlb": False}),
 }
 
@@ -60,7 +62,7 @@ def main():
             charts = tmp / "charts.json"; charts.write_text(json.dumps(block("C")))
     refs["@regime"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_regime.py"), *ix_csvs], text=True))
     refs["@signals"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_signals.py"), str(charts), "GABRIEL", "CUPID", "GRSE"], text=True))
-    refs["@pp"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_pp.py"), str(charts), "GABRIEL", "CUPID", "GRSE"], text=True))
+    refs["@pp"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_ppvol.py"), str(charts), str(ROOT / "inputs" / f"ppvol_{a.year}.json")], text=True))
     only = set(filter(None, a.only.split(",")))
     failed = 0
     for name, (extra, ok) in CHECKS.items():
