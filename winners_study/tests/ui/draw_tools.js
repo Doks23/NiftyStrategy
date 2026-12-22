@@ -21,6 +21,8 @@ await p.keyboard.press('l');await p.mouse.click(...at(0.4,0.5));await p.keyboard
 const mid=async k=>{const q=await p.evaluate(k=>{const m=NOTES[cur].draws.find(z=>z.k===k),[x1,y1,x2,y2]=drXY(m);return [(x1+x2)/2,(y1+y2)/2]},k);await rect();return [r.x+q[0],r.y+q[1]]};
 await p.mouse.click(...await mid('line'));await p.waitForTimeout(150);
 const sel=await p.evaluate(()=>({k:DR.sel&&DR.sel.k,btn:!document.getElementById('dr-del').hidden}));
+await p.click('#dr-sws [data-c="red"]');await p.waitForTimeout(150);
+const lineCol=await p.evaluate(()=>({c:NOTES[cur].draws.find(m=>m.k==='line').c,def:DRDEF.line,bar:!document.getElementById('dr-bar').hidden,pressed:document.querySelector('#dr-sws [aria-pressed="true"]').dataset.c}));
 await p.click('#dr-del');await p.waitForTimeout(200);
 const afterBtn=await p.evaluate(()=>({ks:NOTES[cur].draws.map(m=>m.k),btn:!document.getElementById('dr-del').hidden,sel:DR.sel}));
 const s0=await p.evaluate(()=>cur);await p.reload();await p.waitForTimeout(1800);
@@ -36,6 +38,7 @@ await p.keyboard.type('remove');await p.keyboard.press('Shift+Enter');await p.ke
 const tq=await p.evaluate(()=>{const m=NOTES[cur].marks[0];return [chart.timeScale().logicalToCoordinate(idxOf(C[cur],m.t))+15,S.cs.priceToCoordinate(m.p)+TXL]});await rect();
 await p.mouse.click(r.x+tq[0],r.y+tq[1]);await p.waitForTimeout(150);
 const txSel=await p.evaluate(()=>!!DR.sel&&DR.sel.txt==='remove\nme'&&!document.getElementById('dr-del').hidden);
+await p.click('#dr-sws [data-c="green"]');await p.waitForTimeout(150);const txCol=await p.evaluate(()=>NOTES[cur].marks[0].c);
 await p.keyboard.press('Delete');await p.waitForTimeout(200);
 const txLeft=await p.evaluate(()=>NOTES[cur].marks.length);
-console.log(JSON.stringify({txSel,txLeft,errs,bxOn,lnOn,live,line,box,esc,sel,afterBtn,kept,selBox,del}));await b.close()})();
+console.log(JSON.stringify({lineCol,txCol,txSel,txLeft,errs,bxOn,lnOn,live,line,box,esc,sel,afterBtn,kept,selBox,del}));await b.close()})();
