@@ -68,7 +68,20 @@ def open_above_level_fills_at_open():
 @case
 def gap_beyond_limit_no_fill():
     (t, why), _ = run(BASE[:3] + [(30, 101.5, 101.6, 101.45, 101.5, 100)])   # limit = 101.2 x 1.0015 = 101.35
-    assert t is None and why == "opened past the limit", why
+    assert t is None and why == "gapped past the limit, never came back", why
+
+
+@case
+def gap_beyond_limit_fills_when_price_returns():
+    gap = (30, 101.5, 101.6, 101.45, 101.5, 100)
+    (t, why), _ = run(BASE[:3] + [(30, 101.5, 101.6, 101.3, 101.5, 100)])                 # back within the same minute
+    assert t and t["entry"] == 101.35 and t["fill"] == "09:45" and t["rest"] == 1, (t, why)
+    (t, why), _ = run(BASE[:3] + [gap, (31, 101.45, 101.5, 101.35, 101.4, 100)])          # touches the limit later
+    assert t and t["entry"] == 101.35 and t["fill"] == "09:46", (t, why)
+    (t, why), _ = run(BASE[:3] + [gap, (31, 101.1, 101.2, 101.0, 101.1, 100)])            # opens below it: fills at the open
+    assert t and t["entry"] == 101.1, (t, why)
+    (t, why), _ = run(BASE[:3] + [gap, (45, 101.4, 101.4, 101.0, 101.1, 100)])            # back at 10:00: too late
+    assert t is None, (t, why)
 
 
 @case

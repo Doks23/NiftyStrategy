@@ -25,8 +25,9 @@ FILTERS  skip: previous close > 1.10 x SMA10 of daily closes (through the previo
          (day high through the trigger bar - previous close) / previous close > 6%;
          [pp.py] day low through the fill bar more than 1% (strictly) below the previous day's low.
 ENTRY    level = day high through the trigger bar. First later bar starting before 10:00 with
-         high > level: [pp.py] fill = max(level + 1 tick, open); spec: no fill if the open is
-         beyond the limit level + 0.15% (the day is then skipped).
+         high > level: [pp.py] fill = max(level + 1 tick, open); spec: limit = level + 0.15%.
+         If that bar opens beyond the limit the order rests: it fills at the limit when price comes back
+         to it before 10:00 (at the open when a later bar opens below it), else no trade. [owner, 2026-12-22]
 STOP     day low through the trigger bar, clamped to 1.5%-2.0% below entry, [pp.py] floored to tick;
          when the 2.0% cap binds, the first tick inside it (flooring would breach the cap).
 """
@@ -180,14 +181,25 @@ def find(day, tick, x, P=SPEC):
     level = float(hi[:two + 1].max()); lod_t = float(lo[:two + 1].min())
     if P["run_on"] == "level" and P["run_pct"] and (level - pc) / pc * 100 > P["run_pct"]:
         return None, "up > 6% at the trigger"
+    # the limit, on the tick grid
+    lim = max(math.floor(level * (1 + P["limit_pct"] / 100) / tick + 1e-9) * tick, level + tick) if P["limit_pct"] else math.inf
+    resting = False                                  # gapped past the limit: the order waits in the market
     for k in range(two + 1, n):
         if m[k] >= P["until"]:
             break
-        if hi[k] <= level:
+        if resting:
+            if lo[k] > lim + 1e-9:
+                continue
+            entry = min(lim, float(op[k]))
+        elif hi[k] <= level:
             continue
-        entry = max(level + tick, float(op[k]))
-        if P["limit_pct"] and op[k] > max(level * (1 + P["limit_pct"] / 100), level + tick):
-            return None, "opened past the limit"
+        elif op[k] > lim + 1e-9:
+            resting = True
+            if lo[k] > lim + 1e-9:
+                continue
+            entry = lim                              # came back to the limit within the same minute
+        else:
+            entry = max(level + tick, float(op[k]))
         below = (plow - float(lo[:k + 1].min())) / plow * 100
         if P["prevlow_pct"] and (below > P["prevlow_pct"] if P.get("prevlow_strict") else below >= P["prevlow_pct"]):   # spec: "more than 1%"
             return None, "broke the previous low by 1%"
@@ -200,12 +212,12 @@ def find(day, tick, x, P=SPEC):
             stop = math.ceil(cap / tick - 1e-9) * tick
         if P["run_on"] == "entry" and P["run_pct"] and (entry - pc) / pc * 100 > P["run_pct"]:
             return None, "Max Run"
-        return dict(k=k, pp1=hm(m[ref]), trig=hm(m[two]), n=seen, fill=hm(m[k]), level=round(level, 2),
+        return dict(**({"rest": 1} if resting else {}), k=k, pp1=hm(m[ref]), trig=hm(m[two]), n=seen, fill=hm(m[k]), level=round(level, 2),
                     entry=round(entry, 2), sl=round(stop, 2), lod=round(lod, 2),
                     rvol=round(float(rv[two]), 1), vx=round(float(vol[two] / ve[two]), 2),
                     ratio=round(float(vol[two] / vol[ref] * 100), 1),
                     sl_day=bool((lo[k + 1:] < stop).any())), "filled"
-    return None, "level not taken out before 10:00"
+    return None, "gapped past the limit, never came back" if resting else "level not taken out before 10:00"
 
 
 def run_symbol(sym, daily, events, tick, P=SPEC):
