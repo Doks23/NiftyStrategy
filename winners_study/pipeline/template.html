@@ -237,6 +237,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ws-name .tk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ws-name .ret{font-family:var(--f-mono);font-weight:600;color:var(--good);font-size:14px}
 .ws-name .ind{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:520px){.ws-id{flex-wrap:wrap;row-gap:8px;width:100%}.ws-name{order:-1;flex:1 0 100%;gap:4px 10px;padding-left:4px}}/* phone: stock name on its own line, buttons under it */
 .ws-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
 .seg button{padding:6px 10px;border-right:1px solid var(--rule)!important}
@@ -724,7 +725,7 @@ function legend(i){
   `<span><span class="lb">O</span> <b style="color:${col}">${f(x[1])}</b></span><span><span class="lb">H</span> <b style="color:${col}">${f(x[2])}</b></span><span><span class="lb">L</span> <b style="color:${col}">${f(x[3])}</b></span><span><span class="lb">C</span> <b style="color:${col}">${f(x[4])}</b> <span style="color:${col}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></span>`+
   `<span><span class="lb">Vol</span> <b>${fmtV(x[5])}</b>${x[8]?` <span class="lb">(${(x[5]/x[8]).toFixed(1)}× avg)</span>`:''}</span>`+
   (S.SIG&&IND.mb&&S.SIG.mb[i]?`<span style="color:#2196F3;font-weight:600">Momentum burst</span>`:S.SIG&&IND.nr&&S.SIG.nr[i]?`<span style="color:#E040FB;font-weight:600">NR7 + inside bar</span>`:'')+
-  (S.PP&&IND.pp&&S.PP.pp[i]?((o,T)=>`<span style="font-weight:600;color:${o?(o.win?'var(--good)':'var(--bad)'):'var(--muted)'}">PP VOL · PP1 ${T.pp1} · trigger ${T.trig} (#${T.n}) · fill ${T.fill} · entry ${f(T.entry)} · SL ${f(T.sl)} (${fmtPct((T.sl/T.entry-1)*100)}) → ${o?(o.win?`all closes ≥ entry, ${fmtPct(o.r)} after ${PPN} sessions (GREEN)`:`${o.days?`close ${o.days} session${o.days>1?'s':''} later`:'closed the day'} below entry, ${fmtPct(o.r)} (RED)`):`pending (no close below entry yet)`}${o&&o.slHit?' · SL touched':''}</span>`)(ppOut(i,S.lastI??rows.length-1),S.PP.tr[i]):'')+
+  (S.PP&&IND.pp&&S.PP.pp[i]?((o,T)=>`<span style="font-weight:600;color:${o?(o.win?'var(--good)':'var(--bad)'):'var(--muted)'}">PP VOL · PP1 ${T.pp1} · trigger ${T.trig} (#${T.n}) · fill ${T.fill}${T.rest?' (gapped past the limit, filled on the way back)':''} · entry ${f(T.entry)} · SL ${f(T.sl)} (${fmtPct((T.sl/T.entry-1)*100)}) → ${o?(o.win?`all closes ≥ entry, ${fmtPct(o.r)} after ${PPN} sessions (GREEN)`:`${o.days?`close ${o.days} session${o.days>1?'s':''} later`:'closed the day'} below entry, ${fmtPct(o.r)} (RED)`):`pending (no close below entry yet)`}${o&&o.slHit?' · SL touched':''}</span>`)(ppOut(i,S.lastI??rows.length-1),S.PP.tr[i]):'')+
   (IND.e10&&S.E10?`<span style="color:var(--ema10)">EMA10 ${f(S.E10[i])}</span>`:'')+(IND.e20&&S.E20?`<span style="color:var(--ema20)">EMA20 ${f(S.E20[i])}</span>`:'')+
   (IND.m50?`<span style="color:var(--ma50)">50 ${f(x[6])}</span>`:'')+(IND.m200?`<span style="color:var(--ma200)">200 ${f(x[7])}</span>`:'')+
   (x[IXCH]!=null?`<span><span class="lb">SC250</span> <b style="color:${x[IXCH]>=0?'var(--good)':'var(--bad)'}">${fmtPct(x[IXCH])}</b></span><span><span class="lb">Excess</span> <b>${fmtPct(ch-x[IXCH])}</b></span>`:'')+
@@ -1410,6 +1411,11 @@ function drPick(m,x,y){
  if(m){drSwatches();const cw=$('#chart').clientWidth;Object.assign(b.style,{left:Math.max(4,Math.min(cw-230,x+8))+'px',top:Math.max(4,y-34)+'px'})}
  S.repaint&&S.repaint();
 }
+function drResel(){   // a database snapshot rebuilds the notes: point the selection at the new copy of the same item
+ const o=DR.sel;if(!o||!cur)return;const n=NOTES[cur]||{},F=['k','t','p','txt','t1','p1','t2','p2'];
+ const m=[...(n.draws||[]),...(n.marks||[])].find(z=>F.every(f=>z[f]===o[f]));
+ if(m)DR.sel=m;else drPick(null);
+}
 function drRemove(){const m=DR.sel;if(!m||!cur)return;const n=ntGet(cur);n.draws=n.draws.filter(z=>z!==m);n.marks=(n.marks||[]).filter(z=>z!==m);ntSave(cur);renderNotes();drPick(null)}
 $('#dr-del').onclick=e=>{e.stopPropagation();drRemove()};
 $('#dr-bar').addEventListener('pointerup',e=>e.stopPropagation());
@@ -1433,7 +1439,7 @@ Object.assign(NOTES,ntLocalLoad());
  ntDb=db;
  db.collection('notes').onSnapshot(snap=>{const ta=$('#nt-text'),typing=document.activeElement===ta&&cur;const keep=typing?NOTES[cur]:null;
    for(const k in NOTES)delete NOTES[k];snap.docs.forEach(d=>{const v=d.data();if(v&&v.stock)NOTES[v.stock]={stock:v.stock,text:v.text||'',marks:Array.isArray(v.marks)?v.marks:[],draws:Array.isArray(v.draws)?v.draws:[],at:v.at}});
-   if(keep)NOTES[cur]=keep;list();renderNotes();S.repaint&&S.repaint()},
+   if(keep)NOTES[cur]=keep;drResel();list();renderNotes();S.repaint&&S.repaint()},
   ()=>{ntDb=null;Object.assign(NOTES,ntLocalLoad());list();renderNotes()});
 })();
 function order(){return [...document.querySelectorAll('.pitem')].map(b=>b.dataset.s)}

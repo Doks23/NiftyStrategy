@@ -68,7 +68,20 @@ def open_above_level_fills_at_open():
 @case
 def gap_beyond_limit_no_fill():
     (t, why), _ = run(BASE[:3] + [(30, 101.5, 101.6, 101.45, 101.5, 100)])   # limit = 101.2 x 1.0015 = 101.35
-    assert t is None and why == "opened past the limit", why
+    assert t is None and why == "gapped past the limit, never came back", why
+
+
+@case
+def gap_beyond_limit_fills_when_price_returns():
+    gap = (30, 101.5, 101.6, 101.45, 101.5, 100)
+    (t, why), _ = run(BASE[:3] + [(30, 101.5, 101.6, 101.3, 101.5, 100)])                 # back within the same minute
+    assert t and t["entry"] == 101.35 and t["fill"] == "09:45" and t["rest"] == 1, (t, why)
+    (t, why), _ = run(BASE[:3] + [gap, (31, 101.45, 101.5, 101.35, 101.4, 100)])          # touches the limit later
+    assert t and t["entry"] == 101.35 and t["fill"] == "09:46", (t, why)
+    (t, why), _ = run(BASE[:3] + [gap, (31, 101.1, 101.2, 101.0, 101.1, 100)])            # opens below it: fills at the open
+    assert t and t["entry"] == 101.1, (t, why)
+    (t, why), _ = run(BASE[:3] + [gap, (45, 101.4, 101.4, 101.0, 101.1, 100)])            # back at 10:00: too late
+    assert t is None, (t, why)
 
 
 @case
@@ -77,7 +90,7 @@ def stop_clamped_to_min_and_max():
     assert t["sl"] == round(int(t["entry"] * 0.985 / 0.05 + 1e-9) * 0.05, 2) or t["sl"] <= t["entry"] * 0.985, t
     deep = [(1, 100, 100, 97, 99.9, 100)] + BASE                      # day low 97: 4% under -> capped at 2%
     (t2, _), _ = run(deep, prev_low=96)
-    assert t2 and abs(t2["sl"] - int(t2["entry"] * 0.98 / 0.05 + 1e-9) * 0.05) < 1e-6, t2
+    import math; assert t2 and abs(t2["sl"] - math.ceil(t2["entry"] * 0.98 / 0.05 - 1e-9) * 0.05) < 1e-6 and (1 - t2["sl"] / t2["entry"]) <= 0.02 + 1e-12, t2   # never wider than 2.0%
 
 
 @case

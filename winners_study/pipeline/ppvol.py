@@ -23,11 +23,13 @@ SIGNAL   PP1 = first pivot from 09:16 with RVOL >= 1% and vol >= 1.5 x VolEMA (p
          vol >= 2 x VolEMA, RVOL >= 8%. Every pivot used must start before 10:00.
 FILTERS  skip: previous close > 1.10 x SMA10 of daily closes (through the previous day);
          (day high through the trigger bar - previous close) / previous close > 6%;
-         [pp.py] day low through the fill bar more than 1% below the previous day's low.
+         [pp.py] day low through the fill bar more than 1% (strictly) below the previous day's low.
 ENTRY    level = day high through the trigger bar. First later bar starting before 10:00 with
-         high > level: [pp.py] fill = max(level + 1 tick, open); spec: no fill if the open is
-         beyond the limit level + 0.15% (the day is then skipped).
-STOP     day low through the trigger bar, clamped to 1.5%-2.0% below entry, [pp.py] floored to tick.
+         high > level: [pp.py] fill = max(level + 1 tick, open); spec: limit = level + 0.15%.
+         If that bar opens beyond the limit the order rests: it fills at the limit when price comes back
+         to it before 10:00 (at the open when a later bar opens below it), else no trade. [owner, 2026-12-22]
+STOP     day low through the trigger bar, clamped to 1.5%-2.0% below entry, [pp.py] floored to tick;
+         when the 2.0% cap binds, the first tick inside it (flooring would breach the cap).
 """
 import argparse, json, math, re, datetime as dt
 import numpy as np, pandas as pd
@@ -37,9 +39,9 @@ from . import corp_actions
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 SPEC = dict(lookback=20, ema=50, ref_from=1, until=45, rvol1=1.0, vx1=1.5, need=3, ratio=0.90, vx2=2.0, rvol2=8.0,
             ext_sma=10, ext_pct=10.0, run_pct=6.0, run_on="level", prevlow_pct=1.0, limit_pct=0.15,
-            min_sl=1.5, max_sl=2.0, stop_to="trigger", open_vs_prev=True, gap_cap=0.05)
+            min_sl=1.5, max_sl=2.0, stop_to="trigger", open_vs_prev=True, gap_cap=0.05, stop_cap_up=True, prevlow_strict=True)
 # pp.py's own rules with the spec's thresholds: used only to cross-check the mechanics against pp.find_signal
-COMPAT = dict(SPEC, gap_cap=None, ext_pct=0, run_on="entry", limit_pct=0, stop_to="fill", open_vs_prev=False)
+COMPAT = dict(SPEC, gap_cap=None, stop_cap_up=False, prevlow_strict=False, ext_pct=0, run_on="entry", limit_pct=0, stop_to="fill", open_vs_prev=False)
 
 
 def hm(m):
@@ -105,7 +107,7 @@ def build(f, daily, events, P=SPEC):
         k = to_chart[d]
         if k != 1.0 and k != pf[d] and not any(0 <= j < len(ds) and abs(np.log(to_chart[ds[j]] / k)) < 0.01 for j in (i - 1, i + 1)):
             bad.add(d); flags.append((d, "one-day price factor", round(k, 4)))
-    f = f[~f.date.isin(bad)].reset_index(drop=True)
+    # bad days stay in the frame so the 20-bar window and VolEMA run through them; run_symbol does not trade them
     a_ = f.date.map(applied)
     for k in ("open", "high", "low", "close"):
         f[k] = f[k] / a_
@@ -179,28 +181,43 @@ def find(day, tick, x, P=SPEC):
     level = float(hi[:two + 1].max()); lod_t = float(lo[:two + 1].min())
     if P["run_on"] == "level" and P["run_pct"] and (level - pc) / pc * 100 > P["run_pct"]:
         return None, "up > 6% at the trigger"
+    # the limit, on the tick grid
+    lim = max(math.floor(level * (1 + P["limit_pct"] / 100) / tick + 1e-9) * tick, level + tick) if P["limit_pct"] else math.inf
+    resting = False                                  # gapped past the limit: the order waits in the market
     for k in range(two + 1, n):
         if m[k] >= P["until"]:
             break
-        if hi[k] <= level:
+        if resting:
+            if lo[k] > lim + 1e-9:
+                continue
+            entry = min(lim, float(op[k]))
+        elif hi[k] <= level:
             continue
-        entry = max(level + tick, float(op[k]))
-        if P["limit_pct"] and op[k] > max(level * (1 + P["limit_pct"] / 100), level + tick):
-            return None, "opened past the limit"
-        if P["prevlow_pct"] and (plow - float(lo[:k + 1].min())) / plow * 100 >= P["prevlow_pct"]:
+        elif op[k] > lim + 1e-9:
+            resting = True
+            if lo[k] > lim + 1e-9:
+                continue
+            entry = lim                              # came back to the limit within the same minute
+        else:
+            entry = max(level + tick, float(op[k]))
+        below = (plow - float(lo[:k + 1].min())) / plow * 100
+        if P["prevlow_pct"] and (below > P["prevlow_pct"] if P.get("prevlow_strict") else below >= P["prevlow_pct"]):   # spec: "more than 1%"
             return None, "broke the previous low by 1%"
         lod = lod_t if P["stop_to"] == "trigger" else float(lo[:k].min())
         stop = min(lod, entry * (1 - P["min_sl"] / 100))
         stop = max(stop, entry * (1 - P["max_sl"] / 100))
         stop = math.floor(stop / tick + 1e-9) * tick
+        cap = entry * (1 - P["max_sl"] / 100)
+        if P.get("stop_cap_up") and stop < cap - 1e-9:      # flooring went past the 2.0% cap: the first tick inside it
+            stop = math.ceil(cap / tick - 1e-9) * tick
         if P["run_on"] == "entry" and P["run_pct"] and (entry - pc) / pc * 100 > P["run_pct"]:
             return None, "Max Run"
-        return dict(k=k, pp1=hm(m[ref]), trig=hm(m[two]), n=seen, fill=hm(m[k]), level=round(level, 2),
+        return dict(**({"rest": 1} if resting else {}), k=k, pp1=hm(m[ref]), trig=hm(m[two]), n=seen, fill=hm(m[k]), level=round(level, 2),
                     entry=round(entry, 2), sl=round(stop, 2), lod=round(lod, 2),
                     rvol=round(float(rv[two]), 1), vx=round(float(vol[two] / ve[two]), 2),
                     ratio=round(float(vol[two] / vol[ref] * 100), 1),
                     sl_day=bool((lo[k + 1:] < stop).any())), "filled"
-    return None, "level not taken out before 10:00"
+    return None, "gapped past the limit, never came back" if resting else "level not taken out before 10:00"
 
 
 def run_symbol(sym, daily, events, tick, P=SPEC):
@@ -212,7 +229,7 @@ def run_symbol(sym, daily, events, tick, P=SPEC):
     why["1-min bars do not match the daily bar"] = len(f.attrs["bad_days"])
     tc = f.attrs["to_chart"]
     for d, g in f.groupby("date", sort=True):
-        if d not in X:
+        if d not in X or d in f.attrs["bad_days"]:
             continue
         k = tc[d]                                    # daily inputs are on the chart basis; the engine runs on raw prices
         x = dict(X[d], prev_close=X[d]["prev_close"] / k, prev_low=X[d]["prev_low"] / k,
