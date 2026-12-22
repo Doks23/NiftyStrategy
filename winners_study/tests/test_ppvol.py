@@ -77,7 +77,7 @@ def stop_clamped_to_min_and_max():
     assert t["sl"] == round(int(t["entry"] * 0.985 / 0.05 + 1e-9) * 0.05, 2) or t["sl"] <= t["entry"] * 0.985, t
     deep = [(1, 100, 100, 97, 99.9, 100)] + BASE                      # day low 97: 4% under -> capped at 2%
     (t2, _), _ = run(deep, prev_low=96)
-    assert t2 and abs(t2["sl"] - int(t2["entry"] * 0.98 / 0.05 + 1e-9) * 0.05) < 1e-6, t2
+    import math; assert t2 and abs(t2["sl"] - math.ceil(t2["entry"] * 0.98 / 0.05 - 1e-9) * 0.05) < 1e-6 and (1 - t2["sl"] / t2["entry"]) <= 0.02 + 1e-12, t2   # never wider than 2.0%
 
 
 @case
