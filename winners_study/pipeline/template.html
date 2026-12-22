@@ -4,7 +4,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-.dr-del{position:absolute;z-index:6;font:600 11px var(--f-mono);padding:2px 8px;border:1px solid var(--down);border-radius:4px;background:var(--paper);color:var(--down);cursor:pointer}
+.dr-bar{position:absolute;z-index:6;display:flex;gap:5px;align-items:center;padding:3px 4px 3px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.12)}.dr-bar[hidden]{display:none}
+.dr-sw{width:15px;height:15px;border-radius:50%;border:1px solid var(--rule);padding:0;cursor:pointer}.dr-sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.dr-del{font:600 11px var(--f-mono);padding:2px 8px;border:1px solid var(--down);border-radius:4px;background:var(--paper);color:var(--down);cursor:pointer}
 .tx-in{resize:none;overflow:hidden;line-height:1.35;position:absolute;z-index:5;width:240px;font:12px var(--f-mono);padding:4px 7px;border:1px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--ink)}
 #nt-text{width:100%;box-sizing:border-box;font:13px/1.45 inherit;font-family:inherit;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);resize:vertical}
 .nt-marks{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px}.nt-marks li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid var(--rule)}.nt-marks li span{flex:1}.nt-marks button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}.nt-marks button:hover{color:var(--bad)}
@@ -386,7 +388,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </aside>
       <div class="ws-chart">
         <div class="legend-ohlc" id="legend"></div>
-        <div class="ms-box" id="ms-box" hidden></div><div class="ms-lab" id="ms-lab" hidden></div><div class="ms-hint" id="ms-hint" hidden></div><button class="dr-del" id="dr-del" type="button" hidden title="Remove (Delete)">✕ Remove</button><textarea class="tx-in" id="tx-in" maxlength="300" rows="1" placeholder="Note · Enter to save · Shift+Enter new line · Esc to cancel" hidden></textarea>
+        <div class="ms-box" id="ms-box" hidden></div><div class="ms-lab" id="ms-lab" hidden></div><div class="ms-hint" id="ms-hint" hidden></div><div class="dr-bar" id="dr-bar" role="toolbar" aria-label="Selected drawing" hidden><span id="dr-sws"></span><button class="dr-del" id="dr-del" type="button" hidden title="Remove (Delete)">✕ Remove</button></div><textarea class="tx-in" id="tx-in" maxlength="300" rows="1" placeholder="Note · Enter to save · Shift+Enter new line · Esc to cancel" hidden></textarea>
         <div id="chart"></div>
       </div>
     </div>
@@ -533,7 +535,11 @@ const EX_REASONS=['Not classified as PPVOL setup','Not a clean move','Illiquid /
 let SHOWRM=false;   // watchlist: show removed stocks (struck through) for undo
 const REV={};let HIDEREV=false,revDb=null;   // stocks flagged as reviewed
 const NOTES={};let ntDb=null,ntTimer=null;const TX={on:false,pt:null};   // notes per stock, chart text tool
-const DR={mode:null,a:null,live:null,sel:null},TXL=14;   // TXL: line height of multi-line chart notes
+const DR={mode:null,a:null,live:null,sel:null},TXL=14;
+const DRC={def:null,blue:'#2962FF',red:'#E53935',green:'#16A34A',orange:'#F57C00',purple:'#8E24AA'};   // colours for chart notes, lines and boxes; def = the theme default
+const drKind=m=>m.txt!=null?'text':m.k;
+const drCol=m=>(m.c&&DRC[m.c])||(drKind(m)==='text'?S.txCol:S.ppEntry);
+let DRDEF={};try{DRDEF=JSON.parse(localStorage.getItem('winners-drcol')||'{}')||{}}catch(e){}   // last colour picked per kind, for new items   // TXL: line height of multi-line chart notes
    // line / box drawing tool; sel = drawing picked on the chart
 function hasNote(s){const n=NOTES[s];return !!(n&&((n.text||'').trim()||(n.marks||[]).length||(n.draws||[]).length))}
 const exKey=s=>s.replace(/[^A-Za-z0-9_\-~:@]/g,c=>'+'+c.charCodeAt(0).toString(16));   // GVT&D -> GVT+26D
@@ -1087,7 +1093,7 @@ function msPoint(x,y){
 // DOM pointer events, not the library's click event: it drops a quick second click
 (()=>{const el=$('#chart');let down=null;
  const xy=e=>{const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
- el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};if(DR.sel&&e.target.id!=='dr-del')$('#dr-del').hidden=true});
+ el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};if(DR.sel&&!e.target.closest('#dr-bar')){$('#dr-bar').hidden=true;$('#dr-del').hidden=true}});
  el.addEventListener('pointerup',e=>{
   if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y)>5;down=null;
   if(moved)return;                                   // a drag pans the chart, it is not a point
@@ -1340,7 +1346,7 @@ $('#tx-in').addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.shiftKey)return;   // Shift+Enter = new line
  e.preventDefault();
  const v=e.target.value.trim(),pt=TX.pt;
- if(v&&pt&&cur){const n=ntGet(cur);n.marks=(n.marks||[]).concat({t:C[cur][pt.i][0],p:+pt.price.toFixed(2),txt:v});ntSave(cur);renderNotes()}
+ if(v&&pt&&cur){const n=ntGet(cur);n.marks=(n.marks||[]).concat(Object.assign({t:C[cur][pt.i][0],p:+pt.price.toFixed(2),txt:v},DRDEF.text?{c:DRDEF.text}:{}));ntSave(cur);renderNotes()}
  txSet(false);S.repaint&&S.repaint();
 });
 $('#tx-btn').onclick=()=>txSet(!TX.on);
@@ -1348,10 +1354,10 @@ function txMarks(ctx,rows,ts,lastT){   // chart notes: text with a dot at the pi
  const n=cur&&NOTES[cur];if(!n||!(n.marks||[]).length)return;
  ctx.save();ctx.font='600 11.5px "JetBrains Mono", ui-monospace, monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const m of n.marks){if(m.t>lastT)continue;const x=ts.logicalToCoordinate(idxOf(rows,m.t)),y=S.cs.priceToCoordinate(m.p);if(x==null||y==null)continue;
-  ctx.fillStyle=S.ppEntry;ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill();
+  const col=drCol(m);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill();
   const ls=m.txt.split('\n');
   if(m===DR.sel){const w=Math.max(...ls.map(t=>ctx.measureText(t).width));ctx.strokeStyle=S.ppEntry;ctx.lineWidth=1;ctx.strokeRect(x-5,y-9,w+15,18+(ls.length-1)*TXL)}
-  ls.forEach((t,j)=>{ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(t,x+6,y+j*TXL);ctx.fillStyle=S.txCol;ctx.fillText(t,x+6,y+j*TXL)})}
+  ls.forEach((t,j)=>{ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(t,x+6,y+j*TXL);ctx.fillStyle=col;ctx.fillText(t,x+6,y+j*TXL)})}
  ctx.restore();
 }
 /* ---- line and box drawings, saved with the stock's notes ---- */
@@ -1366,7 +1372,7 @@ function drSet(mode){
 }
 function drClick(pt){
  if(!DR.a){DR.a=pt;$('#ms-hint').textContent=`Click the ${DR.mode==='line'?'end':'opposite corner'} · Esc to cancel`;return}
- const rows=C[cur],m={k:DR.mode,t1:rows[DR.a.i][0],p1:+DR.a.price.toFixed(2),t2:rows[pt.i][0],p2:+pt.price.toFixed(2)};
+ const rows=C[cur],m={k:DR.mode,t1:rows[DR.a.i][0],p1:+DR.a.price.toFixed(2),t2:rows[pt.i][0],p2:+pt.price.toFixed(2)};if(DRDEF[DR.mode])m.c=DRDEF[DR.mode];
  const n=ntGet(cur);n.draws=n.draws.concat(m);ntSave(cur);renderNotes();drSet(null);
 }
 function drDraw(ctx,rows,ts,lastT){   // saved drawings (none starting past the replay cursor) plus the one in progress
@@ -1376,10 +1382,10 @@ function drDraw(ctx,rows,ts,lastT){   // saved drawings (none starting past the 
  for(const m of L){const x1=ts.logicalToCoordinate(idxOf(rows,m.t1)),x2=ts.logicalToCoordinate(idxOf(rows,m.t2)),y1=S.cs.priceToCoordinate(m.p1),y2=S.cs.priceToCoordinate(m.p2);
   if(x1==null||x2==null||y1==null||y2==null)continue;
   if(m.k==='box'){const bx=Math.min(x1,x2),by=Math.min(y1,y2),bw=Math.abs(x2-x1),bh=Math.abs(y2-y1);
-   ctx.globalAlpha=0.06;ctx.fillStyle=S.ppEntry;ctx.fillRect(bx,by,bw,bh);
-   ctx.globalAlpha=m===DR.sel?1:0.45;ctx.strokeStyle=S.ppEntry;ctx.lineWidth=m===DR.sel?2:1;ctx.setLineDash(m.live?[4,3]:[]);ctx.strokeRect(bx,by,bw,bh);ctx.setLineDash([]);ctx.globalAlpha=1;continue}
-  ctx.strokeStyle=S.ppEntry;ctx.lineWidth=m===DR.sel?2:1;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
-  {const a=Math.atan2(y2-y1,x2-x1),h=7;ctx.fillStyle=S.ppEntry;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-0.4),y2-h*Math.sin(a-0.4));ctx.lineTo(x2-h*Math.cos(a+0.4),y2-h*Math.sin(a+0.4));ctx.closePath();ctx.fill()}   // small arrowhead at the end
+   const col=drCol(m);ctx.globalAlpha=0.06;ctx.fillStyle=col;ctx.fillRect(bx,by,bw,bh);
+   ctx.globalAlpha=m===DR.sel?1:0.45;ctx.strokeStyle=col;ctx.lineWidth=m===DR.sel?2:1;ctx.setLineDash(m.live?[4,3]:[]);ctx.strokeRect(bx,by,bw,bh);ctx.setLineDash([]);ctx.globalAlpha=1;continue}
+  const col=drCol(m);ctx.strokeStyle=col;ctx.lineWidth=m===DR.sel?2:1;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+  {const a=Math.atan2(y2-y1,x2-x1),h=7;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-0.4),y2-h*Math.sin(a-0.4));ctx.lineTo(x2-h*Math.cos(a+0.4),y2-h*Math.sin(a+0.4));ctx.closePath();ctx.fill()}   // small arrowhead at the end
   ctx.font='600 11px "JetBrains Mono", ui-monospace, monospace';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.textAlign=x2>=x1?'left':'right';
   const t=drLabel(m),lx=x2+(x2>=x1?7:-7),ly=y2+(y2<=y1?-9:9);
   ctx.lineWidth=3;ctx.strokeStyle=S.sheet;ctx.strokeText(t,lx,ly);ctx.fillStyle=m.p2>=m.p1?S.vcUp:S.vcDn;ctx.fillText(t,lx,ly)}
@@ -1400,13 +1406,25 @@ function drHit(x,y){   // what is under the pointer: a text note, a line (within
  return best;
 }
 function drPick(m,x,y){
- DR.sel=m;const b=$('#dr-del');b.hidden=!m;
- if(m){const cw=$('#chart').clientWidth;Object.assign(b.style,{left:Math.max(4,Math.min(cw-90,x+8))+'px',top:Math.max(4,y-28)+'px'})}
+ DR.sel=m;const b=$('#dr-bar');b.hidden=!m;$('#dr-del').hidden=!m;
+ if(m){drSwatches();const cw=$('#chart').clientWidth;Object.assign(b.style,{left:Math.max(4,Math.min(cw-230,x+8))+'px',top:Math.max(4,y-34)+'px'})}
  S.repaint&&S.repaint();
 }
 function drRemove(){const m=DR.sel;if(!m||!cur)return;const n=ntGet(cur);n.draws=n.draws.filter(z=>z!==m);n.marks=(n.marks||[]).filter(z=>z!==m);ntSave(cur);renderNotes();drPick(null)}
 $('#dr-del').onclick=e=>{e.stopPropagation();drRemove()};
-$('#dr-del').addEventListener('pointerup',e=>e.stopPropagation());
+$('#dr-bar').addEventListener('pointerup',e=>e.stopPropagation());
+function drSwatches(){   // one swatch per colour; the selected item's colour is pressed
+ const m=DR.sel,box=$('#dr-sws');box.innerHTML='';if(!m)return;
+ for(const k of Object.keys(DRC)){const b=document.createElement('button');b.type='button';b.className='dr-sw';b.dataset.c=k;
+  b.style.background=DRC[k]||(drKind(m)==='text'?S.txCol:S.ppEntry);b.title=k==='def'?'Default colour':k[0].toUpperCase()+k.slice(1);b.setAttribute('aria-label','Colour: '+b.title);
+  b.setAttribute('aria-pressed',(m.c||'def')===k);b.onclick=e=>{e.stopPropagation();drColour(k)};box.append(b)}
+ box.style.display='flex';box.style.gap='4px';
+}
+function drColour(k){
+ const m=DR.sel;if(!m||!cur)return;if(k==='def')delete m.c;else m.c=k;
+ DRDEF[drKind(m)]=k==='def'?undefined:k;try{localStorage.setItem('winners-drcol',JSON.stringify(DRDEF))}catch(e){}
+ ntSave(cur);renderNotes();drSwatches();S.repaint&&S.repaint();
+}
 $('#ln-btn').onclick=()=>drSet(DR.mode==='line'?null:'line');
 $('#bx-btn').onclick=()=>drSet(DR.mode==='box'?null:'box');
 Object.assign(NOTES,ntLocalLoad());
