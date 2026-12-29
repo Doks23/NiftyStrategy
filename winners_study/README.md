@@ -91,7 +91,7 @@ On the report, **✕ Remove** next to the stock name (and in the Setup score pan
 - **Excess**: the stock's daily % change minus the benchmark's daily % change.
 - **Momentum burst** (blue candle, from the VCP-Tightness TradingView script): the close is more than 4% above the previous close, volume is above 1.4× its 21-day average, and the close is in the top 30% of the open-to-high range.
 - **NR7 + inside bar** (fuchsia candle): the true range is the narrowest of the last 7 bars, and the bar sits inside the previous bar.
-- **Industry 1M rank** (foot of the chart, toggle `1M rank`; also in the legend and under each key date): computed in `pipeline/industry_rank.py` by the rules of the owner's Lens (DhanHq `other_analysis/sector_rotation`) and embedded from `inputs/industry_rank_<year>.json`.
+- **Industry 1M rank** (bars right under the price, toggle `1M rank`; also beside the stock name, in the legend and under each key date): computed in `pipeline/industry_rank.py` by the rules of the owner's Lens (DhanHq `other_analysis/sector_rotation`) and embedded from `inputs/industry_rank_<year>.json`.
   - *Rank*: NSE industries ordered by the equal-weight 21-session return of their members; 1 = strongest; industries with fewer than 5 members are not ranked. Members: EQ series, 30+ sessions in a row, market cap ≥ ₹300 cr, 20-day turnover ≥ ₹2 cr.
   - *No look-ahead*: a candle shows the rank at the PREVIOUS close. Solid orange = top 5, light = top third.
   - *Against Lens*: identical on the latest day (45 of 45 ranks on 28 Dec 2026, checked with Lens's own `compute.py`). On past days stocks must pass the filters on that day, and renamed stocks are followed, so a past rank can differ by a few places from one Lens works out from today's list.

@@ -13,8 +13,10 @@ const pick=await p.evaluate(()=>{const s=A.find(r=>C[r.stock]&&irkAt(r.stock,r.b
 await p.waitForTimeout(500);const on=await st();
 const bars=await p.evaluate(()=>{const rows=C[cur];return S.irk.data().filter(d=>d.value!=null).every(d=>{const q=irkAt(cur,d.time);return -d.value===q.r&&d.color===irkCol(q)})});
 const tl=await p.evaluate(()=>[...document.querySelectorAll('#timeline .tl')][1].querySelector('.irk').textContent);
-await p.click('[data-ind="irk"]');await p.waitForTimeout(300);const off=await st();
+const chip1=await p.evaluate(()=>{const q=S.IR[C[cur].length-1];return !$('#c-irk').hidden&&$('#c-irk').textContent.includes(irkTxt(q))});
+await p.click('[data-ind="irk"]');await p.waitForTimeout(300);const off=await st();const chip={ok:chip1,off:await p.evaluate(()=>$('#c-irk').hidden)};
 await p.click('[data-ind="irk"]');await p.waitForTimeout(300);const back=await st();
+await p.click('#vc-btn');await p.waitForTimeout(300);const vc=await p.evaluate(()=>({bars:S.irk.data().some(d=>d.value!=null),pane:S.irk.getPane().paneIndex()}));await p.click('#vc-btn');await p.waitForTimeout(300);
 await p.click('#rp-toggle');await p.waitForTimeout(400);
 const rp1=await p.evaluate(()=>{const i=rp.i;return {ok:S.irk.data().every(d=>d.time<=C[cur][i][0]),i}});
-console.log(JSON.stringify({errs,all,pick,on,off,back,bars,tl,rp:rp1}));await b.close()})();
+console.log(JSON.stringify({errs,all,pick,on,off,back,bars,tl,rp:rp1,vc,chip}));await b.close()})();
