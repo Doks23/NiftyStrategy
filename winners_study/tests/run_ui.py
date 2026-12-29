@@ -27,7 +27,7 @@ CHECKS = {
     "separate_toggles":   (["a.png"], lambda d: d["b1"]["ie10"] and not d["b1"]["e10"]),
     "print_pdf":          (["x.pdf", "a.png"], lambda d: d["size"] > 50000 and d["after"]["theme"] is None),
     "signals_vs_python":  (["a.png", "@signals"], lambda d: all(v["mb"][1] and v["nr"][1] for v in d["cmp"].values())),
-    "volume_candles":     (["a.png", "b.png", "x.pdf"], lambda d: d["s1"]["panes"] == 1 and d["s3"]["panes"] == 4),
+    "volume_candles":     (["a.png", "b.png", "x.pdf"], lambda d: d["s1"]["panes"] == 2 and d["s3"]["panes"] == 4),
     "vc_regime_strip":    (["a.png", "x.pdf"], lambda d: d["s1"]["rgVis"] and d["rp"]["ok"]),
     "vc_no_overlap":      (["a.png"], lambda d: d["ov"]["bad"] == 0),
     "tradingview_link":   (["a.png"], lambda d: "tradingview.com/chart/?symbol=NSE%3A" in d["opened"]),
@@ -41,7 +41,7 @@ CHECKS = {
     "notes_text":         (["a.png", "b.png"], lambda d: d["focus"] == [True, True, None] and d["line"] and d["saved"] == "Watch the 560 support" and d["mk"] == {"n": 1, "li": 1, "txt": "base breakout here", "on": False, "pen": True} and d["kept"] == {"text": "Watch the 560 support", "marks": 1} and d["del"] == 0),
     "draw_tools":         (["a.png"], lambda d: d["lnOn"] == "line" and d["bxOn"] == "box" and d["live"] and d["line"]["k"] == "line" and d["line"]["lab"] == d["line"]["want"] and d["line"]["bars"] > 0 and d["line"]["off"] and d["box"] == {"n": 2, "k": "box", "li": 2, "pen": True} and d["esc"] == {"mode": None, "n": 2} and d["sel"] == {"k": "line", "btn": True} and d["afterBtn"] == {"ks": ["box"], "btn": False, "sel": None} and d["kept"] == ["box"] and d["selBox"] == "box" and d["del"] == [] and d["txSel"] and d["txLeft"] == 0 and d["lineCol"] == {"c": "red", "def": "red", "bar": True, "pressed": "red"} and d["txCol"] == "green"),
     "draw_db":            ([], lambda d: d["c1"] == {"d": ["red"], "t": []} and d["c2"] == {"d": ["green"], "t": []} and d["gone"] is None),
-    "industry_rank":      ([], lambda d: d["all"]["n"] > 30000 and d["all"]["bad"] == 0 and d["all"]["late"] == 0 and d["bars"] and d["on"]["panes"] == 4 and d["on"]["bars"] > 200 and d["on"]["leg"] and d["off"] == {"panes": 3, "bars": 0, "leg": False} and d["back"] == d["on"] and d["pick"]["want"] in d["tl"] and d["rp"]["ok"]),
+    "industry_rank":      ([], lambda d: d["all"]["n"] > 30000 and d["all"]["bad"] == 0 and d["all"]["late"] == 0 and d["bars"] and d["on"]["panes"] == 4 and d["on"]["bars"] > 200 and d["on"]["leg"] and d["off"] == {"panes": 3, "bars": 0, "leg": False} and d["back"] == d["on"] and d["pick"]["want"] in d["tl"] and d["rp"]["ok"] and d["vc"] == {"bars": True, "pane": 1} and d["chip"] == {"ok": True, "off": True}),
     "label_toggles":      (["a.png"], lambda d: d["changed"] and d["st"]["range"] == 0 and d["st"]["pressed"] == ["false", "false"] and d["kept"] == {"lbl": False, "qlb": False}),
 }
 

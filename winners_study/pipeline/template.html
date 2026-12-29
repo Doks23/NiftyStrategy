@@ -236,6 +236,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ws-name .tk:hover::after{color:var(--accent)}
 .ws-name .tk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ws-name .ret{font-family:var(--f-mono);font-weight:600;color:var(--good);font-size:14px}
+.irkchip{font:600 11.5px var(--f-mono);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:2px 9px;background:var(--paper);white-space:nowrap}.irkchip.top{border-color:#f59e0b;background:rgba(245,158,11,.16)}.irkchip.hi{border-color:rgba(245,158,11,.6)}
 .ws-name .ind{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 @media (max-width:520px){.ws-id{flex-wrap:wrap;row-gap:8px;width:100%}.ws-name{order:-1;flex:1 0 100%;gap:4px 10px;padding-left:4px}}/* phone: stock name on its own line, buttons under it */
 .ws-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -320,7 +321,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="ws-bar">
       <div class="ws-id">
         <button class="ic" id="prev" aria-label="Previous stock" title="Previous stock ([)">‹</button>
-        <div class="ws-name"><a class="tk" id="c-name" href="https://www.tradingview.com/" target="_blank" rel="noopener" title="Open on TradingView"></a><span class="ret" id="c-ret"></span><span class="ind" id="c-ind"></span></div>
+        <div class="ws-name"><a class="tk" id="c-name" href="https://www.tradingview.com/" target="_blank" rel="noopener" title="Open on TradingView"></a><span class="ret" id="c-ret"></span><span class="ind" id="c-ind"></span><span class="irkchip" id="c-irk" hidden></span></div>
         <button class="ic" id="next" aria-label="Next stock" title="Next stock (])">›</button>
         <button class="rv-btn" id="rv-btn" type="button" title="Flag this stock as reviewed and go to the next one">✓ Mark reviewed</button>
         <button class="rm-btn" id="rm-btn" type="button" title="Remove this stock from the study (you can undo)">✕ Remove</button>
@@ -364,7 +365,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <button class="ms-btn" id="tx-btn" type="button" aria-pressed="false" title="Write a note on the chart: click a point, type, press Enter (T)">T Text</button>
         <button class="ms-btn" id="ln-btn" type="button" aria-pressed="false" title="Draw a line: click the start, then the end. Labelled with the % move and the number of bars (L)">╱ Line</button>
         <button class="ms-btn" id="bx-btn" type="button" aria-pressed="false" title="Draw a box: click one corner, then the opposite corner (B)">▭ Box</button>
-        <button class="ms-btn" id="vc-btn" type="button" aria-pressed="false" title="Volume candles: each candle's width shows its volume against the 50-day average. Hides the volume and index panes; the market regime strip stays at the foot of the chart.">▮ Volume candles</button>
+        <button class="ms-btn" id="vc-btn" type="button" aria-pressed="false" title="Volume candles: each candle's width shows its volume against the 50-day average. Hides the volume and index panes (the industry rank stays); the market regime strip stays at the foot of the chart.">▮ Volume candles</button>
         <button class="ms-btn" id="pr-btn" type="button" title="Save this chart as a print-ready PDF (A4 landscape)">⎙ Print</button><span class="pr-msg" id="pr-msg" aria-live="polite"></span>
         <button class="rp-main" id="rp-toggle" aria-pressed="false">▶ Replay</button>
       </div>
@@ -401,7 +402,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="readout" id="readout" hidden></div>
     <div class="ws-foot">
       <div class="timeline" id="timeline"></div>
-      <div class="keys"><span><i style="background:var(--ema10)"></i>EMA 10</span><span><i style="background:var(--ema20)"></i>EMA 20</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);opacity:.5"></i>10/20 ribbon</span><span><i style="background:#2196F3"></i>Momentum burst candle</span><span><i style="background:#E040FB"></i>NR7 + inside bar candle</span><span><i style="background:var(--ma50)"></i>50 DMA</span><span><i style="background:var(--ma200)"></i>200 DMA</span><span><i style="background:var(--accent);opacity:.6"></i>Pre-breakout range</span><span><b style="color:var(--up);font-family:var(--mono,monospace);font-size:11px">Q</b>&nbsp;label = quarterly result on its NSE board-meeting date (net profit YoY), with the stock's move that day (D). ~Q = date estimated where NSE has no record. Green if net profit YoY ≥ 0, red if negative</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%)"></i>Nifty Smallcap 250 (candles; its EMA 10/20 toggle separately)</span><span><i style="background:linear-gradient(90deg,var(--up) 0 33%,var(--amber) 33% 66%,var(--down) 66% 100%)"></i>Market regime (ribbon under the index): ▲ uptrend = above EMA 10 and 20 · ● mixed · ▼ downtrend = below both; a marker shows each change, confirmed by 2 closes</span><span><i style="background:#f59e0b"></i>Industry 1M rank (foot of the chart): the stock's industry among all NSE industries by 1-month return, at the previous close. Taller = stronger; orange = top 5, light = top third</span></div>
+      <div class="keys"><span><i style="background:var(--ema10)"></i>EMA 10</span><span><i style="background:var(--ema20)"></i>EMA 20</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);opacity:.5"></i>10/20 ribbon</span><span><i style="background:#2196F3"></i>Momentum burst candle</span><span><i style="background:#E040FB"></i>NR7 + inside bar candle</span><span><i style="background:var(--ma50)"></i>50 DMA</span><span><i style="background:var(--ma200)"></i>200 DMA</span><span><i style="background:var(--accent);opacity:.6"></i>Pre-breakout range</span><span><b style="color:var(--up);font-family:var(--mono,monospace);font-size:11px">Q</b>&nbsp;label = quarterly result on its NSE board-meeting date (net profit YoY), with the stock's move that day (D). ~Q = date estimated where NSE has no record. Green if net profit YoY ≥ 0, red if negative</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%)"></i>Nifty Smallcap 250 (candles; its EMA 10/20 toggle separately)</span><span><i style="background:linear-gradient(90deg,var(--up) 0 33%,var(--amber) 33% 66%,var(--down) 66% 100%)"></i>Market regime (ribbon under the index): ▲ uptrend = above EMA 10 and 20 · ● mixed · ▼ downtrend = below both; a marker shows each change, confirmed by 2 closes</span><span><i style="background:#f59e0b"></i>Industry 1M rank (bars under the price): the stock's industry among all NSE industries by 1-month return, at the previous close. Taller = stronger; orange = top 5, light = top third</span></div>
     </div>
   </div>
   <div class="info3">
@@ -724,6 +725,10 @@ function legend(i){
  const ch=p?(x[4]/p[4]-1)*100:0,col=ch>=0?'var(--good)':'var(--bad)';
  {const nf=S.PP&&S.PP.pp[i]?i:null;   // entry/SL lines only while the cursor is on a PP VOL candle
   if(nf!==S.ppFocus){S.ppFocus=nf;S.repaint&&S.repaint()}}
+ {const k=S.IR&&S.IR[i],e=$('#c-irk');e.hidden=!IND.irk;   // rank beside the stock name, follows the cursor
+  if(!e.hidden){e.className='irkchip'+(k&&k.r?(k.r<=5?' top':k.r<=Math.ceil(k.n/3)?' hi':''):'');
+   e.textContent=k?`Industry 1M rank ${k.r?irkTxt(k):'– not ranked'}`:'Industry 1M rank – no industry data';
+   e.title=k?`${k.g}${k.v==null?'':`, ${fmtPct(k.v)} in 1 month`}: ${irkTxt(k)} among NSE industries at the close of ${fmtD(k.day)}, the session before this candle`:'This stock has no industry in Lens'}}
  const f=v=>v==null?'—':v.toFixed(2);
  $('#legend').innerHTML=`<span><b>${cur}</b> <span class="lb">· 1D · NSE</span></span>`+
   `<span><span class="lb">O</span> <b style="color:${col}">${f(x[1])}</b></span><span><span class="lb">H</span> <b style="color:${col}">${f(x[2])}</b></span><span><span class="lb">L</span> <b style="color:${col}">${f(x[3])}</b></span><span><span class="lb">C</span> <b style="color:${col}">${f(x[4])}</b> <span style="color:${col}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></span>`+
@@ -751,10 +756,12 @@ function draw(){
   crosshair:{mode:L.CrosshairMode.Normal,vertLine:{color:fg,labelBackgroundColor:css('--ink')},horzLine:{color:fg,labelBackgroundColor:css('--ink')}}});
  const line=(c,w,pane,style,extra)=>chart.addSeries(L.LineSeries,{color:c,lineWidth:w,lineStyle:style||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,...(extra||{})},pane);
  const VC=!!IND.vc,HV=VC||!IND.vol,HX=VC||!IND.ixp;            // hidden volume pane / hidden index pane
- const PV=HV?0:1,PI=HX?0:(HV?1:2);
- const IR=rows.map(x=>irkAt(cur,x[0])),HR=VC||!IND.irk||!IR.some(k=>k&&k.r),PK=(HX?(HV?0:1):PI)+1;   // industry-rank pane, always the last
+ const IR=rows.map(x=>irkAt(cur,x[0])),HR=!IND.irk||!IR.some(k=>k&&k.r),PK=1,up=HR?0:1;   // industry-rank pane: right under the price, also with volume candles
+ const PV=HV?0:1+up,PI=HX?0:(HV?1:2)+up;
  const HIDV=k=>HV?{priceScaleId:k,visible:false}:{},HIDX=k=>HX?{priceScaleId:k,visible:false}:{};
- S={cs:chart.addSeries(L.CandlestickSeries,{upColor:VC?'rgba(0,0,0,0)':css('--up'),downColor:VC?'rgba(0,0,0,0)':css('--down'),wickUpColor:VC?'rgba(0,0,0,0)':css('--up'),wickDownColor:VC?'rgba(0,0,0,0)':css('--down'),borderVisible:false,priceLineVisible:true,priceLineStyle:2,priceFormat:(()=>{const px=rows[rows.length-1][4];const pr=px>=1000?0:px>=100?1:2;return {type:'price',precision:pr,minMove:1/Math.pow(10,pr)}})()},0),
+ const irkS=HR?null:chart.addSeries(L.HistogramSeries,{base:-(IRKN+1),priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'custom',minMove:1,formatter:v=>v>-0.5||v<-IRKN-0.5?'':'#'+Math.round(-v)},
+  autoscaleInfoProvider:()=>({priceRange:{minValue:-(IRKN+1),maxValue:0}})},PK);
+ S={irk:irkS,cs:chart.addSeries(L.CandlestickSeries,{upColor:VC?'rgba(0,0,0,0)':css('--up'),downColor:VC?'rgba(0,0,0,0)':css('--down'),wickUpColor:VC?'rgba(0,0,0,0)':css('--up'),wickDownColor:VC?'rgba(0,0,0,0)':css('--down'),borderVisible:false,priceLineVisible:true,priceLineStyle:2,priceFormat:(()=>{const px=rows[rows.length-1][4];const pr=px>=1000?0:px>=100?1:2;return {type:'price',precision:pr,minMove:1/Math.pow(10,pr)}})()},0),
     m50:line(css('--ma50'),1.5,0),m200:line(css('--ma200'),1.5,0),e10:line(css('--ema10'),1.25,0),e20:line(css('--ema20'),1.25,0),
     E10:ema(rows.map(x=>x[4]),10),E20:ema(rows.map(x=>x[4]),20),bh:line(css('--accent'),1,0,2),bl:line(css('--accent'),1,0,2),
     vol:chart.addSeries(L.HistogramSeries,{priceFormat:{type:'volume'},priceLineVisible:false,lastValueVisible:false,...HIDV('volx')},PV),
@@ -765,8 +772,6 @@ function draw(){
     rg:chart.addSeries(L.HistogramSeries,{priceScaleId:'rg',priceLineVisible:false,lastValueVisible:false,base:0},PI),
     ua:css('--up-a'),da:css('--down-a'),markers:allMarkers(r,rows)};
  S.IR=IR;S.irkGrey=css('--rule');
- S.irk=HR?null:chart.addSeries(L.HistogramSeries,{base:-(IRKN+1),priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'custom',minMove:1,formatter:v=>v>-0.5||v<-IRKN-0.5?'':'#'+Math.round(-v)},
-  autoscaleInfoProvider:()=>({priceRange:{minValue:-(IRKN+1),maxValue:0}})},PK);
  S.mk=L.createSeriesMarkers(S.cs,[]);
  S.ixMk=L.createSeriesMarkers(S.ix,[]);
  S.hideVol=HV;S.hideIx=HX;
@@ -786,7 +791,7 @@ function draw(){
  S.rgMarks=rows.map(x=>{const k=IDXI.get(x[0]);if(k==null||!REG.chg[k])return null;const s=REG.st[k];
   return {time:x[0],position:s==='R'?'aboveBar':'belowBar',shape:s==='G'?'arrowUp':s==='R'?'arrowDown':'circle',color:css(REGV[s]),size:1}}).filter(Boolean);
  const panes=chart.panes();
- try{const wts=[60].concat(HV?[]:[15]).concat(HX?[]:[25]).concat(HR?[]:[13]);panes.forEach((pn,k)=>pn.setStretchFactor(wts[k]||10))}catch(e){}
+ try{const wts=[60].concat(HR?[]:[VC?9:13]).concat(HV?[]:[15]).concat(HX?[]:[25]);panes.forEach((pn,k)=>pn.setStretchFactor(wts[k]||10))}catch(e){}
  try{L.createTextWatermark(panes[0],{horzAlign:'center',vertAlign:'center',lines:[{text:cur,color:css('--grid'),fontSize:72,fontStyle:'800'}]})}catch(e){}
  msHook();
  chart.subscribeCrosshairMove(p=>{
@@ -1514,7 +1519,7 @@ function composePage({shot,s,box,col}){
  x.fillStyle=col.muted;x.font=`500 ${Math.round(11*s)}px "JetBrains Mono", monospace`;
  const on=[IND.e10&&'EMA 10',IND.e20&&'EMA 20',IND.m50&&'50 DMA',IND.m200&&'200 DMA'].filter(Boolean).join(', ')||'no averages';
  const fit=(txt,y)=>{let t=txt;while(x.measureText(t).width>cv.width-pad*2&&t.length>10)t=t.slice(0,t.lastIndexOf(' · '))||t.slice(0,-2);x.fillText(t,pad,y)};
- fit(IND.vc?`Volume candles: width = volume vs 50-day average (full width at 2.5x or more) · lines: ${on}${IND.rg?' · strip at the foot = Smallcap 250 regime (▲ up ● mixed ▼ down)':''}`:`Panes: price (${on})${S.hideVol?'':' · volume'}${S.hideIx?(IND.rg?' · strip at the foot = Smallcap 250 regime (▲ up ● mixed ▼ down)':''):' · Smallcap 250'+(IND.rg?' + regime (▲ up ● mixed ▼ down)':'')}${S.irk?' · industry 1M rank (taller = stronger)':''} · Q = est. result date (green/red = profit YoY up/down)`,head+shot.height+Math.round(28*s));
+ fit(IND.vc?`Volume candles: width = volume vs 50-day average (full width at 2.5x or more)${S.irk?' · bars below = industry 1M rank (taller = stronger)':''} · lines: ${on}${IND.rg?' · strip at the foot = Smallcap 250 regime (▲ up ● mixed ▼ down)':''}`:`Panes: price (${on})${S.hideVol?'':' · volume'}${S.hideIx?(IND.rg?' · strip at the foot = Smallcap 250 regime (▲ up ● mixed ▼ down)':''):' · Smallcap 250'+(IND.rg?' + regime (▲ up ● mixed ▼ down)':'')}${S.irk?' · industry 1M rank (taller = stronger)':''} · Q = est. result date (green/red = profit YoY up/down)`,head+shot.height+Math.round(28*s));
  fit(`Data: Dhan daily prices, Screener.in quarterly results · 2025 Winners Playbook · printed ${fmtD(new Date().toISOString().slice(0,10))}`,head+shot.height+Math.round(45*s));
  return cv;
 }
