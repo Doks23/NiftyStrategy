@@ -51,6 +51,7 @@ def run(cfg):
                  "__IDX__": j(_index(cache)),
                  "__LIVE__": j(live_meta),
                  "__REMOVED__": j([{"stock": x["Stock Name"], "reason": x["Reason"]} for _, x in read_exclusions(cfg).iterrows()]),
+                 "__IRK__": irk.read_text() if (irk := ROOT / "inputs" / f"industry_rank_{y}.json").exists() else "null",
                  # PP VOL trades from pipeline/ppvol.py (1-minute algorithm)
                  "__PPV__": j(json.loads(ppv.read_text())["trades"] if (ppv := ROOT / "inputs" / f"ppvol_{y}.json").exists() else {})}.items():
         t = t.replace(k, v)

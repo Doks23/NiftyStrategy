@@ -260,7 +260,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ws .pitem{grid-template-columns:minmax(0,1fr) auto;padding:6px 8px;font-size:12px}
 .ws .pitem .r{display:inline}
 .ws-chart{position:relative;min-width:0}
-#chart{height:clamp(560px,74vh,880px);width:100%}
+#chart{height:clamp(620px,82vh,950px);width:100%}
 .legend-ohlc{position:absolute;top:6px;left:10px;z-index:3;pointer-events:none;font-family:var(--f-mono);font-size:11.5px;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 90px);font-variant-numeric:tabular-nums}
 .legend-ohlc b{font-weight:600}
 .legend-ohlc .lb{color:var(--muted)}
@@ -276,7 +276,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
  .ws .pitem{flex:0 0 auto}
  .legend-ohlc{font-size:10.5px;gap:2px 8px}
  .ws .pitem .r{display:none}
- #chart{height:min(70vh,560px)}
+ #chart{height:min(80vh,630px)}
 }
 .why{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-top:1px solid var(--rule);font-size:13.5px;min-height:38px}
 .why:empty{display:none}
@@ -352,6 +352,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <button data-ind="ie20" aria-pressed="true" title="20-period EMA on the Smallcap 250"><i style="background:var(--ema20)"></i>EMA 20</button>
           <button data-ind="rg" aria-pressed="true" title="Market regime on the Smallcap 250: green above EMA 10 and 20, red below both, amber mixed. A marker shows each change, confirmed by 2 closes."><i style="background:linear-gradient(90deg,var(--up) 0 33%,var(--amber) 33% 66%,var(--down) 66% 100%)"></i>Regime</button>
         </div></div>
+        <div class="indgrp"><span class="indlab">Industry</span>
+        <div class="seg ind" role="group" aria-label="Industry rank">
+          <button data-ind="irk" aria-pressed="true" title="Industry 1M rank, as in Lens: the stock's industry among all NSE industries by equal-weight 1-month return. One bar a day, taller = stronger, showing the rank at the PREVIOUS close (what was known before that day). Solid orange = top 5, light orange = top third"><i style="background:#f59e0b;height:8px"></i>1M rank</button>
+        </div></div>
         <div class="seg" role="group" aria-label="Chart range">
           <button id="v-setup" aria-pressed="true">Setup</button>
           <button id="v-full" aria-pressed="false">Whole move</button>
@@ -397,7 +401,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="readout" id="readout" hidden></div>
     <div class="ws-foot">
       <div class="timeline" id="timeline"></div>
-      <div class="keys"><span><i style="background:var(--ema10)"></i>EMA 10</span><span><i style="background:var(--ema20)"></i>EMA 20</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);opacity:.5"></i>10/20 ribbon</span><span><i style="background:#2196F3"></i>Momentum burst candle</span><span><i style="background:#E040FB"></i>NR7 + inside bar candle</span><span><i style="background:var(--ma50)"></i>50 DMA</span><span><i style="background:var(--ma200)"></i>200 DMA</span><span><i style="background:var(--accent);opacity:.6"></i>Pre-breakout range</span><span><b style="color:var(--up);font-family:var(--mono,monospace);font-size:11px">Q</b>&nbsp;label = quarterly result on its NSE board-meeting date (net profit YoY), with the stock's move that day (D). ~Q = date estimated where NSE has no record. Green if net profit YoY ≥ 0, red if negative</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%)"></i>Nifty Smallcap 250 (candles; its EMA 10/20 toggle separately)</span><span><i style="background:linear-gradient(90deg,var(--up) 0 33%,var(--amber) 33% 66%,var(--down) 66% 100%)"></i>Market regime (ribbon under the index): ▲ uptrend = above EMA 10 and 20 · ● mixed · ▼ downtrend = below both; a marker shows each change, confirmed by 2 closes</span></div>
+      <div class="keys"><span><i style="background:var(--ema10)"></i>EMA 10</span><span><i style="background:var(--ema20)"></i>EMA 20</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%);opacity:.5"></i>10/20 ribbon</span><span><i style="background:#2196F3"></i>Momentum burst candle</span><span><i style="background:#E040FB"></i>NR7 + inside bar candle</span><span><i style="background:var(--ma50)"></i>50 DMA</span><span><i style="background:var(--ma200)"></i>200 DMA</span><span><i style="background:var(--accent);opacity:.6"></i>Pre-breakout range</span><span><b style="color:var(--up);font-family:var(--mono,monospace);font-size:11px">Q</b>&nbsp;label = quarterly result on its NSE board-meeting date (net profit YoY), with the stock's move that day (D). ~Q = date estimated where NSE has no record. Green if net profit YoY ≥ 0, red if negative</span><span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%)"></i>Nifty Smallcap 250 (candles; its EMA 10/20 toggle separately)</span><span><i style="background:linear-gradient(90deg,var(--up) 0 33%,var(--amber) 33% 66%,var(--down) 66% 100%)"></i>Market regime (ribbon under the index): ▲ uptrend = above EMA 10 and 20 · ● mixed · ▼ downtrend = below both; a marker shows each change, confirmed by 2 closes</span><span><i style="background:#f59e0b"></i>Industry 1M rank (foot of the chart): the stock's industry among all NSE industries by 1-month return, at the previous close. Taller = stronger; orange = top 5, light = top third</span></div>
     </div>
   </div>
   <div class="info3">
@@ -729,6 +733,7 @@ function legend(i){
   (IND.e10&&S.E10?`<span style="color:var(--ema10)">EMA10 ${f(S.E10[i])}</span>`:'')+(IND.e20&&S.E20?`<span style="color:var(--ema20)">EMA20 ${f(S.E20[i])}</span>`:'')+
   (IND.m50?`<span style="color:var(--ma50)">50 ${f(x[6])}</span>`:'')+(IND.m200?`<span style="color:var(--ma200)">200 ${f(x[7])}</span>`:'')+
   (x[IXCH]!=null?`<span><span class="lb">SC250</span> <b style="color:${x[IXCH]>=0?'var(--good)':'var(--bad)'}">${fmtPct(x[IXCH])}</b></span><span><span class="lb">Excess</span> <b>${fmtPct(ch-x[IXCH])}</b></span>`:'')+
+  (k=>k&&IND.irk?`<span title="Rank of ${esc(k.g)} among all NSE industries by 1-month return, at the close of ${fmtD(k.day)}"><span class="lb">${esc(k.g)} 1M rank</span> <b${k.r&&k.r<=Math.ceil(k.n/3)?' style="color:var(--amber)"':''}>${irkTxt(k)}</b>${k.v==null?'':` <span class="lb">(${fmtPct(k.v)})</span>`}</span>`:'')(S.IR&&S.IR[i])+
   ((g=>IND.rg&&g&&g.s?`<span><span class="lb">Mkt</span> <b style="color:var(${REGV[g.s]})">${REGN[g.s]}</b> <span class="lb">since ${fmtD(g.since)}</span></span>`:'')(regAt(x[0])));
  const w=why(rows,i,A.find(z=>z.stock===cur));
  $('#why').innerHTML=w.text?`<span class="wtag ${tagc(w.tag)}">${w.tag}</span><span>${fmtD(x[0])}: ${w.text}</span>`:'';
@@ -747,6 +752,7 @@ function draw(){
  const line=(c,w,pane,style,extra)=>chart.addSeries(L.LineSeries,{color:c,lineWidth:w,lineStyle:style||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,...(extra||{})},pane);
  const VC=!!IND.vc,HV=VC||!IND.vol,HX=VC||!IND.ixp;            // hidden volume pane / hidden index pane
  const PV=HV?0:1,PI=HX?0:(HV?1:2);
+ const IR=rows.map(x=>irkAt(cur,x[0])),HR=VC||!IND.irk||!IR.some(k=>k&&k.r),PK=(HX?(HV?0:1):PI)+1;   // industry-rank pane, always the last
  const HIDV=k=>HV?{priceScaleId:k,visible:false}:{},HIDX=k=>HX?{priceScaleId:k,visible:false}:{};
  S={cs:chart.addSeries(L.CandlestickSeries,{upColor:VC?'rgba(0,0,0,0)':css('--up'),downColor:VC?'rgba(0,0,0,0)':css('--down'),wickUpColor:VC?'rgba(0,0,0,0)':css('--up'),wickDownColor:VC?'rgba(0,0,0,0)':css('--down'),borderVisible:false,priceLineVisible:true,priceLineStyle:2,priceFormat:(()=>{const px=rows[rows.length-1][4];const pr=px>=1000?0:px>=100?1:2;return {type:'price',precision:pr,minMove:1/Math.pow(10,pr)}})()},0),
     m50:line(css('--ma50'),1.5,0),m200:line(css('--ma200'),1.5,0),e10:line(css('--ema10'),1.25,0),e20:line(css('--ema20'),1.25,0),
@@ -758,6 +764,9 @@ function draw(){
     IE10:rows.map(x=>{const k=IDXI.get(x[0]);return k==null?null:REG.e10[k]}),IE20:rows.map(x=>{const k=IDXI.get(x[0]);return k==null?null:REG.e20[k]}),
     rg:chart.addSeries(L.HistogramSeries,{priceScaleId:'rg',priceLineVisible:false,lastValueVisible:false,base:0},PI),
     ua:css('--up-a'),da:css('--down-a'),markers:allMarkers(r,rows)};
+ S.IR=IR;S.irkGrey=css('--rule');
+ S.irk=HR?null:chart.addSeries(L.HistogramSeries,{base:-(IRKN+1),priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'custom',minMove:1,formatter:v=>v>-0.5||v<-IRKN-0.5?'':'#'+Math.round(-v)},
+  autoscaleInfoProvider:()=>({priceRange:{minValue:-(IRKN+1),maxValue:0}})},PK);
  S.mk=L.createSeriesMarkers(S.cs,[]);
  S.ixMk=L.createSeriesMarkers(S.ix,[]);
  S.hideVol=HV;S.hideIx=HX;
@@ -777,7 +786,7 @@ function draw(){
  S.rgMarks=rows.map(x=>{const k=IDXI.get(x[0]);if(k==null||!REG.chg[k])return null;const s=REG.st[k];
   return {time:x[0],position:s==='R'?'aboveBar':'belowBar',shape:s==='G'?'arrowUp':s==='R'?'arrowDown':'circle',color:css(REGV[s]),size:1}}).filter(Boolean);
  const panes=chart.panes();
- try{const wts=[60].concat(HV?[]:[15]).concat(HX?[]:[25]);panes.forEach((pn,k)=>pn.setStretchFactor(wts[k]||10))}catch(e){}
+ try{const wts=[60].concat(HV?[]:[15]).concat(HX?[]:[25]).concat(HR?[]:[13]);panes.forEach((pn,k)=>pn.setStretchFactor(wts[k]||10))}catch(e){}
  try{L.createTextWatermark(panes[0],{horzAlign:'center',vertAlign:'center',lines:[{text:cur,color:css('--grid'),fontSize:72,fontStyle:'800'}]})}catch(e){}
  msHook();
  chart.subscribeCrosshairMove(p=>{
@@ -804,6 +813,7 @@ function render(i){
  S.blind=blind;
  S.ix.setData(sl.filter(x=>x[12]!=null&&x[IXC]!=null).map(x=>({time:x[0],open:x[12],high:x[13],low:x[14],close:x[IXC]})));
  S.rg.setData(sl.map(x=>{const k=IDXI.get(x[0]),s=k==null?null:REG.st[k];return s?{time:x[0],value:1,color:S.rgCol[s]}:{time:x[0]}}));
+ if(S.irk)S.irk.setData(sl.map((x,k)=>{const q=S.IR[k];return q&&q.r?{time:x[0],value:-q.r,color:irkCol(q)}:{time:x[0]}}));
  S.ixMk.setMarkers(IND.rg&&!S.hideIx?S.rgMarks.filter(m=>m.time<=t):[]);
  if(S.rgMk)S.rgMk.setMarkers(IND.rg?S.rgMarks.filter(m=>m.time<=t).map(m=>({...m,position:'aboveBar'})):[]);
  legend(i);
@@ -911,6 +921,17 @@ function barSignals(rows){
    sessions is below the entry; GREEN if none is. Never looks past the replay cursor: not yet red and fewer than
    10 sessions after the entry = pending. Whether the stop was touched is shown as information only. */
 const PPV=__PPV__;
+/* ---- industry 1-month rank (pipeline/industry_rank.py, the rules of Lens) ----
+   A candle shows the rank at the last market close BEFORE its day, never a later one. */
+const IRK=__IRK__;
+const IRKN=IRK?Math.max(...IRK.n):0;
+function irkAt(stock,date){
+ const g=IRK&&IRK.of[stock.replace(/ \(live\)$/,'')];if(!g)return null;
+ let a=0,b=IRK.days.length;while(a<b){const m=(a+b)>>1;if(IRK.days[m]<date)a=m+1;else b=m}
+ if(!a)return null;const x=IRK.ind[g],i=a-1;return {g,r:x.r[i],v:x.v[i],m:x.m[i],n:IRK.n[i],day:IRK.days[i]};
+}
+const irkCol=k=>k.r<=5?'#f59e0b':k.r<=Math.ceil(k.n/3)?'rgba(245,158,11,.45)':S.irkGrey;
+const irkTxt=k=>k.r?`#${k.r} of ${k.n}`:`not ranked (${k.m} stock${k.m===1?'':'s'}, needs 5)`;
 const PPN=10;
 const ppKey=s=>String(s||'').replace(/ \(live\)$/,'');
 function ppSignals(rows,stock){
@@ -1060,7 +1081,7 @@ function ema(v,n){const k=2/(n+1),o=[];let e=null,c=0,s=0;
  for(const x of v){if(x==null){o.push(e);continue}
   if(e==null){s+=x;c++;if(c===n)e=s/n;o.push(e)}else{e=x*k+e*(1-k);o.push(e)}}
  return o}
-const IND={e10:true,e20:true,m50:true,m200:true,ie10:true,ie20:true,rg:true,rib:true,mb:true,nr:true,vc:false,vol:true,ixp:true,lbl:true,qlb:true,pp:true};
+const IND={e10:true,e20:true,m50:true,m200:true,ie10:true,ie20:true,rg:true,rib:true,mb:true,nr:true,vc:false,vol:true,ixp:true,lbl:true,qlb:true,pp:true,irk:true};
 try{Object.assign(IND,JSON.parse(localStorage.getItem('winners-ind')||'{}'))}catch(e){}
 function applyInd(){
  if(S.e10){S.e10.applyOptions({visible:IND.e10});S.e20.applyOptions({visible:IND.e20});S.m50.applyOptions({visible:IND.m50});S.m200.applyOptions({visible:IND.m200});S.ie10.applyOptions({visible:IND.ie10&&!S.hideIx});S.ie20.applyOptions({visible:IND.ie20&&!S.hideIx});S.rg.applyOptions({visible:IND.rg});if(S.ixMk&&!IND.rg)S.ixMk.setMarkers([])}
@@ -1069,7 +1090,7 @@ function applyInd(){
 document.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{
  IND[b.dataset.ind]=!IND[b.dataset.ind];
  try{localStorage.setItem('winners-ind',JSON.stringify(IND))}catch(e){}
- if((b.dataset.ind==='vol'||b.dataset.ind==='ixp')&&chart){const vr=chart.timeScale().getVisibleLogicalRange();draw();if(vr&&!rp.on)chart.timeScale().setVisibleLogicalRange(vr);applyInd();return}
+ if((b.dataset.ind==='vol'||b.dataset.ind==='ixp'||b.dataset.ind==='irk')&&chart){const vr=chart.timeScale().getVisibleLogicalRange();draw();if(vr&&!rp.on)chart.timeScale().setVisibleLogicalRange(vr);applyInd();return}
  applyInd();if(S.cs)render(rp.on?rp.i:C[cur].length-1);legend(rp.on?rp.i:C[cur].length-1);
 });
 /* ---- measure tool: click two points on the price pane, read the % move ---- */
@@ -1172,7 +1193,7 @@ function select(s){
  $('#c-ind').textContent=r.industry;
  if(r.tier==='L')$('#c-ret').textContent=`${fmtPct(r.calc_return)} off its 1-year low · Live: ${r.tags.join(', ')}`;
  $('#timeline').innerHTML=(r.tier==='L'?[['1-year low',r.low_date,'−'+Math.round(r.drawdown_into_low)+'% from the prior high'],['Breakout',r.no_bo?null:r.bo_date,r.no_bo?'none in the last 10 sessions':r.bo_vol_x+'× volume'],['New 52w high',r.nh_date,r.nh_date?'':'not in the last 20 sessions'],['As of',r.as_of,fmtPct(r.pct_from_hi)+' vs 52w high']]:[['Low',r.low_date,'−'+Math.round(r.drawdown_into_low)+'% from 52w high'],['Breakout',r.bo_date,fmtPct(r.gained_before_bo)+' off low · '+r.days_low_to_bo+'d'],['52w-high reclaim',r.nh_date,r.nh_date?fmtPct(r.nh_gained_from_low)+' off low':'not reached'],['Top',r.high_date,r.nh_to_high!=null?fmtPct(r.nh_to_high)+' after reclaim':fmtPct(r.bo_to_high)+' after BO']])
-  .map(([k,d,x])=>{const g=d?regAt(d):null;return `<div class="tl"><span class="k">${k}</span><span class="d">${fmtD(d)}</span><span class="x">${x}</span>${g&&g.s?`<span class="x" style="color:var(${REGV[g.s]})">Market: ${REGN[g.s]}</span>`:''}</div>`}).join('');
+  .map(([k,d,x])=>{const g=d?regAt(d):null;return `<div class="tl"><span class="k">${k}</span><span class="d">${fmtD(d)}</span><span class="x">${x}</span>${g&&g.s?`<span class="x" style="color:var(${REGV[g.s]})">Market: ${REGN[g.s]}</span>`:''}${(q=>q?`<span class="x irk" title="${esc(q.g)}: 1-month rank among NSE industries at the close before this day">Industry 1M: ${q.r?irkTxt(q):'not ranked'}</span>`:'')(d&&irkAt(s,d))}</div>`}).join('');
  $('#r-score').textContent=r.score;
  const liq=r.median_turnover_cr;
  $('#r-chips').innerHTML=[`<span class="chip">${archetype(r)}</span>`,`<span class="chip ${r.earn_type==='Weak / none'?'bad':'good'}">Earnings: ${r.earn_type}</span>`,`<span class="chip ${liq<1?'bad':''}">₹${liq<1?liq.toFixed(2):liq.toFixed(1)} cr/day</span>`,
@@ -1493,7 +1514,7 @@ function composePage({shot,s,box,col}){
  x.fillStyle=col.muted;x.font=`500 ${Math.round(11*s)}px "JetBrains Mono", monospace`;
  const on=[IND.e10&&'EMA 10',IND.e20&&'EMA 20',IND.m50&&'50 DMA',IND.m200&&'200 DMA'].filter(Boolean).join(', ')||'no averages';
  const fit=(txt,y)=>{let t=txt;while(x.measureText(t).width>cv.width-pad*2&&t.length>10)t=t.slice(0,t.lastIndexOf(' · '))||t.slice(0,-2);x.fillText(t,pad,y)};
- fit(IND.vc?`Volume candles: width = volume vs 50-day average (full width at 2.5x or more) · lines: ${on}${IND.rg?' · strip at the foot = Smallcap 250 regime (▲ up ● mixed ▼ down)':''}`:`Panes: price (${on})${S.hideVol?'':' · volume'}${S.hideIx?(IND.rg?' · strip at the foot = Smallcap 250 regime (▲ up ● mixed ▼ down)':''):' · Smallcap 250'+(IND.rg?' + regime (▲ up ● mixed ▼ down)':'')} · Q = est. result date (green/red = profit YoY up/down)`,head+shot.height+Math.round(28*s));
+ fit(IND.vc?`Volume candles: width = volume vs 50-day average (full width at 2.5x or more) · lines: ${on}${IND.rg?' · strip at the foot = Smallcap 250 regime (▲ up ● mixed ▼ down)':''}`:`Panes: price (${on})${S.hideVol?'':' · volume'}${S.hideIx?(IND.rg?' · strip at the foot = Smallcap 250 regime (▲ up ● mixed ▼ down)':''):' · Smallcap 250'+(IND.rg?' + regime (▲ up ● mixed ▼ down)':'')}${S.irk?' · industry 1M rank (taller = stronger)':''} · Q = est. result date (green/red = profit YoY up/down)`,head+shot.height+Math.round(28*s));
  fit(`Data: Dhan daily prices, Screener.in quarterly results · 2025 Winners Playbook · printed ${fmtD(new Date().toISOString().slice(0,10))}`,head+shot.height+Math.round(45*s));
  return cv;
 }
