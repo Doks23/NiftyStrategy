@@ -8,7 +8,7 @@ await p.evaluate(()=>{document.querySelector('.ws').scrollIntoView()});await p.w
 let r;const rect=async()=>{r=await p.$eval('#chart',e=>{const b=e.getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height}})};await rect();
 const at=(fx,fy)=>[r.x+r.w*fx,r.y+r.h*fy];
 await p.keyboard.press('l');const lnOn=await p.evaluate(()=>DR.mode);
-await p.mouse.click(...at(0.35,0.55));await p.mouse.move(...at(0.5,0.4));await p.waitForTimeout(100);
+await p.mouse.click(...at(0.35,0.48));await p.mouse.move(...at(0.5,0.4));await p.waitForTimeout(100);
 const live=await p.evaluate(()=>!!DR.live);
 await p.mouse.click(...at(0.6,0.3));await p.waitForTimeout(300);
 const line=await p.evaluate(()=>{const m=NOTES[cur].draws[0],rows=C[cur];return {k:m.k,lab:drLabel(m),want:`${fmtPct((m.p2/m.p1-1)*100)} · ${Math.abs(idxOf(rows,m.t2)-idxOf(rows,m.t1))} bars`,bars:Math.abs(idxOf(rows,m.t2)-idxOf(rows,m.t1)),off:DR.mode===null}});
