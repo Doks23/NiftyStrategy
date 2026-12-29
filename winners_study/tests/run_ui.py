@@ -5,7 +5,8 @@
 Needs node + Playwright with Chromium. Builds a preview of the report, generates the
 Python reference data, runs every script in tests/ui and prints PASS/FAIL per check.
 """
-import argparse, json, re, subprocess, sys, tempfile
+import argparse, json, os, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -26,12 +27,12 @@ CHECKS = {
     "separate_toggles":   (["a.png"], lambda d: d["b1"]["ie10"] and not d["b1"]["e10"]),
     "print_pdf":          (["x.pdf", "a.png"], lambda d: d["size"] > 50000 and d["after"]["theme"] is None),
     "signals_vs_python":  (["a.png", "@signals"], lambda d: all(v["mb"][1] and v["nr"][1] for v in d["cmp"].values())),
-    "volume_candles":     (["a.png", "b.png", "x.pdf"], lambda d: d["s1"]["panes"] == 1 and d["s3"]["panes"] == 3),
+    "volume_candles":     (["a.png", "b.png", "x.pdf"], lambda d: d["s1"]["panes"] == 1 and d["s3"]["panes"] == 4),
     "vc_regime_strip":    (["a.png", "x.pdf"], lambda d: d["s1"]["rgVis"] and d["rp"]["ok"]),
     "vc_no_overlap":      (["a.png"], lambda d: d["ov"]["bad"] == 0),
     "tradingview_link":   (["a.png"], lambda d: "tradingview.com/chart/?symbol=NSE%3A" in d["opened"]),
     "remove_header":      (["a.png"], lambda d: not d["s2"]["inList"] and d["s4"]["btn"].endswith("Remove")),
-    "pane_toggles":       (["a.png", "b.png", "x.pdf"], lambda d: [d["a"]["panes"], d["c"]["panes"], d["f"]["panes"]] == [3, 1, 3]),
+    "pane_toggles":       (["a.png", "b.png", "x.pdf"], lambda d: [d["a"]["panes"], d["c"]["panes"], d["f"]["panes"]] == [4, 2, 4]),
     "result_badges":      (["a.png", "b.png"], lambda d: d["libQ"] == 0),
     "tinted_labels":      (["a.png", "b.png"], lambda d: d["blind"] is True),
     "reviewed_flag":      (["a.png"], lambda d: d["a"]["cur"] != d["first"] and d["a"]["foot"].startswith("Reviewed 1 of") and not d["hid"]["firstListed"] and d["kept"]["rev"] and d["cleared"]),
@@ -40,6 +41,7 @@ CHECKS = {
     "notes_text":         (["a.png", "b.png"], lambda d: d["focus"] == [True, True, None] and d["line"] and d["saved"] == "Watch the 560 support" and d["mk"] == {"n": 1, "li": 1, "txt": "base breakout here", "on": False, "pen": True} and d["kept"] == {"text": "Watch the 560 support", "marks": 1} and d["del"] == 0),
     "draw_tools":         (["a.png"], lambda d: d["lnOn"] == "line" and d["bxOn"] == "box" and d["live"] and d["line"]["k"] == "line" and d["line"]["lab"] == d["line"]["want"] and d["line"]["bars"] > 0 and d["line"]["off"] and d["box"] == {"n": 2, "k": "box", "li": 2, "pen": True} and d["esc"] == {"mode": None, "n": 2} and d["sel"] == {"k": "line", "btn": True} and d["afterBtn"] == {"ks": ["box"], "btn": False, "sel": None} and d["kept"] == ["box"] and d["selBox"] == "box" and d["del"] == [] and d["txSel"] and d["txLeft"] == 0 and d["lineCol"] == {"c": "red", "def": "red", "bar": True, "pressed": "red"} and d["txCol"] == "green"),
     "draw_db":            ([], lambda d: d["c1"] == {"d": ["red"], "t": []} and d["c2"] == {"d": ["green"], "t": []} and d["gone"] is None),
+    "industry_rank":      ([], lambda d: d["all"]["n"] > 30000 and d["all"]["bad"] == 0 and d["all"]["late"] == 0 and d["bars"] and d["on"]["panes"] == 4 and d["on"]["bars"] > 200 and d["on"]["leg"] and d["off"] == {"panes": 3, "bars": 0, "leg": False} and d["back"] == d["on"] and d["pick"]["want"] in d["tl"] and d["rp"]["ok"]),
     "label_toggles":      (["a.png"], lambda d: d["changed"] and d["st"]["range"] == 0 and d["st"]["pressed"] == ["false", "false"] and d["kept"] == {"lbl": False, "qlb": False}),
 }
 
@@ -65,19 +67,24 @@ def main():
     refs["@signals"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_signals.py"), str(charts), "GABRIEL", "CUPID", "GRSE"], text=True))
     refs["@pp"].write_text(subprocess.check_output([sys.executable, str(HERE / "ref_ppvol.py"), str(charts), str(ROOT / "inputs" / f"ppvol_{a.year}.json")], text=True))
     only = set(filter(None, a.only.split(",")))
-    failed = 0
-    for name, (extra, ok) in CHECKS.items():
-        if only and name not in only:
-            continue
+
+    def check(name):
+        extra, ok = CHECKS[name]
         args = [str(refs[x]) if x in refs else str(tmp / f"{name}_{x}") for x in extra]
-        r = subprocess.run(["node", str(HERE / "ui" / f"{name}.js"), str(page), *args], capture_output=True, text=True, timeout=240)
+        r = None
         try:
-            out = r.stdout; d = json.loads(out[out.index("{"):out.rindex("}") + 1]); passed = not d.get("errs") and ok(d); note = "" if passed else str(d)[:300]
+            r = subprocess.run(["node", str(HERE / "ui" / f"{name}.js"), str(page), *args], capture_output=True, text=True, timeout=240)
+            out = r.stdout; d = json.loads(out[out.index("{"):out.rindex("}") + 1]); passed = not d.get("errs") and ok(d); return passed, "" if passed else str(d)[:300]
         except Exception as e:  # noqa: BLE001 - report any failure as a failed check
-            passed, note = False, (r.stderr or r.stdout or str(e)).strip()[-300:]
-        failed += not passed
-        print(f"{'PASS' if passed else 'FAIL'}  {name}{'  ' + note if note else ''}")
-    print(f"\n{len([n for n in CHECKS if not only or n in only]) - failed} passed, {failed} failed  (screens and PDFs in {tmp})")
+            return False, ((r and (r.stderr or r.stdout)) or str(e)).strip()[-300:]
+
+    names = [n for n in CHECKS if not only or n in only]
+    failed = 0
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex:        # each check has its own browser
+        for name, (passed, note) in zip(names, ex.map(check, names)):
+            failed += not passed
+            print(f"{'PASS' if passed else 'FAIL'}  {name}{'  ' + note if note else ''}")
+    print(f"\n{len(names) - failed} passed, {failed} failed  (screens and PDFs in {tmp})")
     sys.exit(1 if failed else 0)
 
 

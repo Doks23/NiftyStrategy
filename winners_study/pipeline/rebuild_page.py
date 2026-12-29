@@ -33,6 +33,8 @@ def main():
         t = t.replace(k, v)
     ppv = ROOT / "inputs" / f"ppvol_{a.year}.json"          # PP VOL trades from pipeline/ppvol.py
     t = t.replace("__PPV__", json.dumps(json.loads(ppv.read_text())["trades"] if ppv.exists() else {}, separators=(",", ":")), 1)
+    irk = ROOT / "inputs" / f"industry_rank_{a.year}.json"   # industry 1M ranks from pipeline/industry_rank.py
+    t = t.replace("__IRK__", irk.read_text() if irk.exists() else "null", 1)
     assert "__DATA__" not in t and "__CHARTS__" not in t and "__PPV__" not in t
     frag = Path(a.fragment) if a.fragment else cfg["cache"] / "page_fragment.html"
     frag.parent.mkdir(parents=True, exist_ok=True); frag.write_text(t)
